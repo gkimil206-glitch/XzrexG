@@ -114,7 +114,7 @@
         </service>
 
         <provider
-            android:name=".ShizukuBinderProvider"
+            android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="com.xzrex.c.shizuku"
             android:enabled="true"
             android:exported="true"
