@@ -1,0 +1,33 @@
+{
+  "default": "en",
+  "en": {
+    "app_title": "Game",
+    "permission_title": "Permission Required",
+    "permission_desc": "Allow permissions for active game services and status updates.",
+    "allowed": "Allowed",
+    "not_allowed": "Not Allowed",
+    "overlay_title": "Overlay Window Permission",
+    "overlay_desc": "Allow to display floating game tools and overlays on top of other apps.",
+    "notif_title": "Notification Permission",
+    "notif_desc": "Allow to send notifications for active game services and status updates.",
+    "usage_title": "Usage Access Permission",
+    "usage_desc": "Detect when games are launched and closed.",
+    "ad_loading": "Loading reward ad...",
+    "ad_not_ready": "Ad is not ready yet, please try again later"
+  },
+  "id": {
+    "app_title": "Game",
+    "permission_title": "Izin Diperlukan",
+    "permission_desc": "Izinkan akses untuk layanan game aktif dan pembaruan status.",
+    "allowed": "Izinkan",
+    "not_allowed": "Nanti",
+    "overlay_title": "Izin Jendela Mengambang",
+    "overlay_desc": "Menampilkan panel dan alat game di atas aplikasi lain.",
+    "notif_title": "Izin Notifikasi",
+    "notif_desc": "Mengirim notifikasi untuk status layanan game aktif.",
+    "usage_title": "Izin Akses Penggunaan",
+    "usage_desc": "Mendeteksi saat game dibuka dan ditutup.",
+    "ad_loading": "Memuat iklan...",
+    "ad_not_ready": "Iklan belum tersedia, coba sesaat lagi"
+  }
+}

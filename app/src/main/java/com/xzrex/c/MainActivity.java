@@ -526,7 +526,7 @@ public class MainActivity extends XzActivity {
         spacePill.addView(pt, new FrameLayout.LayoutParams(Ui.WRAP, Ui.MATCH, Gravity.CENTER));
         spacePill.setClickable(true);
         spacePill.setOnClickListener(v -> {
-            if (ActivationCenter.level(this) < 1) {
+            if (ActivationCenter.level(this) < 2) {
                 ActivationCenter.onDismiss = this::updateRunning;
                 ActivationCenter.show(this);
                 return;
@@ -638,7 +638,7 @@ public class MainActivity extends XzActivity {
 
     /** Add Game: bila akses Level 1 belum aktif, tampilkan Activation Center dulu. */
     private void addGameClick() {
-        if (ActivationCenter.level(this) < 1) {
+        if (ActivationCenter.level(this) < 2) {
             ActivationCenter.onDismiss = this::updateRunning;
             ActivationCenter.show(this);
             return;
@@ -833,8 +833,11 @@ public class MainActivity extends XzActivity {
             if (wi != null) navB = Ui.safe(wi)[3];
         } catch (RuntimeException ignored) {
         }
-        sheet.setPadding(Ui.dp(14), Ui.dp(40), Ui.dp(14), Ui.dp(16) + navB);
+        sheet.setPadding(Ui.dp(14), Ui.dp(16), Ui.dp(14), Ui.dp(16) + navB);
         final Dialog d = bottomDialog(sheet, false);
+        if (d.getWindow() != null) {
+            d.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
 
         // kartu game: nama + paket | ikon | Game Mode + mode terpilih
         FrameLayout headBox = new FrameLayout(this);
