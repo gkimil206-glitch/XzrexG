@@ -45,7 +45,7 @@ final class Fb {
 
     /** ID yang tampil di header, contoh XZRDC869. */
     static String shortId(Context c) {
-        return "XZR" + androidId(c).substring(0, 5).toUpperCase(Locale.ROOT);
+        return DeviceId.get(c);
     }
 
     /** Plan terakhir dari server (FREE bila belum ada atau offline). */
