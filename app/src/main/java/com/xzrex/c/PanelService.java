@@ -120,8 +120,7 @@ public class PanelService extends Service {
                         }
                         break;
                     case 1:
-                        overlay.setTile(1, false);
-                        openSettings();
+                        hud.setRefreshCard(on);
                         break;
                     case 2:
                         hud.setMonitor(on);
@@ -140,22 +139,21 @@ public class PanelService extends Service {
                         hud.setOrientationLock(on);
                         break;
                     case 7:
-                        setPointer(7, "pointer_location", on);
+                        setDnd(on);
                         break;
                     case 8:
-                        setPointer(8, "show_touches", on);
+                        hud.setRecorder(on);
                         break;
                     case 9:
                         hud.cleanRam(gamePkg);
                         overlay.setTile(9, false);
                         break;
                     case 10:
-                        overlay.setTile(10, false);
-                        openVoice();
+                        hud.setPing(on);
                         break;
                     case 11:
-                        overlay.setTile(11, false);
-                        stopGame();
+                        hud.setKeepAwake(on);
+                        hud.cleanRam(gamePkg);
                         break;
                     default:
                         break;
@@ -173,6 +171,7 @@ public class PanelService extends Service {
             android.content.SharedPreferences lcfg = getSharedPreferences("xzrex_cfg", MODE_PRIVATE);
             if (lcfg.getBoolean("dnd_launch", false)) {
                 setDnd(true);
+                overlay.setTile(7, true);
             }
             if (lcfg.getBoolean("ram_launch", false)) hud.cleanRam(gamePkg);
             overlay.onWindowAdded = this::removeHandle; // panel open: hide the edge line
@@ -224,7 +223,7 @@ public class PanelService extends Service {
         @Override
         public void run() {
             String fg = lastForeground(System.currentTimeMillis());
-            if (fg != null && !fg.equals(getPackageName())) {
+            if (fg != null) {
                 if (fg.equals(gamePkg)) {
                     gameSeen = true;
                 } else if (gameSeen) {
@@ -242,47 +241,6 @@ public class PanelService extends Service {
         if (am != null && gamePkg != null) {
             am.killBackgroundProcesses(gamePkg);
         }
-    }
-
-    private void toast(String msg) {
-        android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show();
-    }
-
-    /** Show Touches / Show Coordinates: butuh akses shell (Shizuku/ADB/Root). */
-    private void setPointer(int tile, String key, boolean on) {
-        new Thread(() -> {
-            boolean ok = Sh.ready2() && Sh.run("settings put system " + key + (on ? " 1" : " 0")) == 0;
-            if (!ok) handler.post(() -> {
-                if (overlay != null) overlay.setTile(tile, !on);
-                toast("Aktifkan Shizuku/ADB/Root dulu");
-            });
-        }).start();
-    }
-
-    private void openSettings() {
-        if (overlay != null) overlay.close();
-        startActivity(new Intent(this, MainActivity.class).putExtra("tab", 2)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-    }
-
-    private void openVoice() {
-        if (Plans.rank(this) < 1) return;
-        if (overlay != null) overlay.close();
-        startActivity(new Intent(this, VoiceActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-    }
-
-    /** Stop App: tutup paksa game yang sedang dijalankan. */
-    private void stopGame() {
-        final String pkg = gamePkg;
-        if (pkg == null || !pkg.matches("[A-Za-z0-9._]+")) return;
-        new Thread(() -> {
-            boolean ok = Sh.ready2() && Sh.run("am force-stop " + pkg) == 0;
-            handler.post(() -> {
-                if (ok) shutdown();
-                else toast("Aktifkan Shizuku/ADB/Root dulu");
-            });
-        }).start();
     }
 
     /** Dot Not Disturb (tile 7): silences notifications. Needs Do Not Disturb access. */

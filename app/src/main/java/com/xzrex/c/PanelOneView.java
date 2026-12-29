@@ -19,7 +19,6 @@ import java.util.Random;
 public class PanelOneView extends ScaledPanel {
     public static final float DW = 1080f;
     public static final float DH = 305f;
-    private static final int PANEL_GREEN = 0xFF9BD49F;
 
     private static final float[] SW = {230f, 170f};
     private int segOn = XzTheme.c(0xFFE0272B), segOff = XzTheme.c(0xFF3D0A0D), tileGlow = XzTheme.c(0xFF6A1210), tileLine = XzTheme.c(0xFFB3262B), accent = XzTheme.c(0xFFE8281C);
@@ -82,7 +81,6 @@ public class PanelOneView extends ScaledPanel {
                 @Override
                 public boolean onTouch(View v, MotionEvent e) {
                     int a = e.getActionMasked();
-                    if (!v.isEnabled()) return true;
                     if (a == MotionEvent.ACTION_DOWN) {
                         v.animate().scaleX(0.9f).scaleY(0.9f).setDuration(90).start();
                     } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
@@ -128,25 +126,7 @@ public class PanelOneView extends ScaledPanel {
             });
             setThumb(i, 14f + thumb[i] - 14f);
         }
-        addProBadge(tiles[10]);
         refresh();
-    }
-
-    private void addProBadge(ViewGroup tile) {
-        TextView badge = new TextView(getContext());
-        badge.setText("PRO");
-        badge.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 9f * dd);
-        badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        badge.setTextColor(0xFFFFE6A0);
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(0xFF2A2620);
-        bg.setCornerRadius(8f * dd);
-        badge.setBackground(bg);
-        badge.setPadding(Math.round(5f * dd), Math.round(dd), Math.round(5f * dd), Math.round(dd));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = Math.round(66f * dd);
-        tile.addView(badge, lp);
     }
 
     /** Animasi masuk: tile muncul bergantian dari bawah. */
@@ -158,7 +138,7 @@ public class PanelOneView extends ScaledPanel {
             t.setTranslationY(18f * dd);
             t.setScaleX(0.9f);
             t.setScaleY(0.9f);
-            t.animate().alpha(t.isEnabled() ? 1f : 0.35f).translationY(0f).scaleX(1f).scaleY(1f)
+            t.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                     .setStartDelay(60L + 28L * i).setDuration(300)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
         }
@@ -177,7 +157,7 @@ public class PanelOneView extends ScaledPanel {
         t.getChildAt(1).setVisibility(o ? View.INVISIBLE : View.VISIBLE);
         tint(t.getChildAt(0), tileGlow);
         tint(t.getChildAt(2), o ? tileLine : XzTheme.c(0xFF3F3A3B));
-        tint(t.getChildAt(3), o ? 0xFFD9F5DB : 0xFFFFFFFF);
+        tint(t.getChildAt(3), o ? 0xFFFFD6D6 : 0xFFFFFFFF);
     }
 
     private void setThumb(int i, float t) {
@@ -200,7 +180,7 @@ public class PanelOneView extends ScaledPanel {
 
     /** Semua warna panel mengikuti warna tema Xzrex. */
     private void applyAccent() {
-        accent = 0xFFFF201A;
+        accent = PageHeader.accent(getContext()) | 0xFF000000;
         segOn = accent;
         segOff = shade(accent, 0.22f);
         tileGlow = shade(accent, 0.42f);
@@ -233,9 +213,6 @@ public class PanelOneView extends ScaledPanel {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        boolean pro = Plans.rank(getContext()) > 0;
-        tiles[10].setEnabled(pro);
-        tiles[10].setAlpha(pro ? 1f : 0.35f);
         applyAccent();
         handler.removeCallbacks(ticker);
         if (!preview) {

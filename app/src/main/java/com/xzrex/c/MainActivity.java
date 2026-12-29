@@ -64,7 +64,6 @@ public class MainActivity extends XzActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Ui.init(this);
-        Ads.init(this);
         Sh.ctx = getApplicationContext();
         GameStore.init(this);
         Ui.edge(this);
@@ -127,8 +126,6 @@ public class MainActivity extends XzActivity {
         pager.addView(page1, new ViewGroup.MarginLayoutParams(Ui.MATCH, Ui.MATCH));
         pager.addView(page2, new ViewGroup.MarginLayoutParams(Ui.MATCH, Ui.MATCH));
         nav.setupWithViewPager(pager);
-        mainPager = pager;
-        openTab(getIntent());
 
         final FrameLayout host = new FrameLayout(this);
         host.setBackground(Ui.res(this, R.drawable.bg_lobby));
@@ -186,7 +183,6 @@ public class MainActivity extends XzActivity {
         @Override
         public void run() {
             Sh.pullBinder();
-            askShizuku();
             if (levelTv != null) {
                 updateRunning();
                 updateLevel();
@@ -234,27 +230,7 @@ public class MainActivity extends XzActivity {
         refresh();
     }
 
-    private InoViewPager mainPager;
-
-    private void openTab(android.content.Intent i) {
-        final int tab = i == null ? -1 : i.getIntExtra("tab", -1);
-        if (tab >= 0 && mainPager != null) mainPager.post(() -> mainPager.setCurrentItem(tab, false));
-    }
-
-    @Override
-    protected void onNewIntent(android.content.Intent i) {
-        super.onNewIntent(i);
-        openTab(i);
-    }
-
-    private static boolean autoActShown, shizukuAsked;
-
-    /** Munculkan dialog izin Shizuku begitu layanannya terdeteksi. */
-    private void askShizuku() {
-        if (shizukuAsked || !Sh.running() || Sh.granted()) return;
-        shizukuAsked = true;
-        Sh.requestPermission();
-    }
+    private static boolean autoActShown;
 
     /** Bila Xzrex belum aktif saat aplikasi dibuka, Activation Center muncul sendiri (sekali per sesi). */
     private void autoActivation() {
@@ -636,7 +612,7 @@ public class MainActivity extends XzActivity {
         return b;
     }
 
-    /** Add Game: bila akses Level 1 belum aktif, tampilkan Activation Center dulu. */
+    /** Add Game: bila akses Level 2 belum aktif, tampilkan Activation Center dulu. */
     private void addGameClick() {
         if (ActivationCenter.level(this) < 2) {
             ActivationCenter.onDismiss = this::updateRunning;
@@ -827,18 +803,14 @@ public class MainActivity extends XzActivity {
         LinearLayout sheet = new LinearLayout(this);
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setBackground(sheetBg());
-        sheet.setPadding(Ui.dp(14), Ui.dp(20), Ui.dp(14), Ui.dp(24));
-        final Dialog d = new Dialog(this);
-        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        d.setContentView(sheet);
-        if (d.getWindow() != null) {
-            d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
-            d.getWindow().setGravity(Gravity.BOTTOM);
-            d.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        int navB = 0;
+        try {
+            android.view.WindowInsets wi = getWindow().getDecorView().getRootWindowInsets();
+            if (wi != null) navB = Ui.safe(wi)[3];
+        } catch (RuntimeException ignored) {
         }
-        if (d.getWindow() != null) {
-            d.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
-        }
+        sheet.setPadding(Ui.dp(14), Ui.dp(40), Ui.dp(14), Ui.dp(16) + navB);
+        final Dialog d = bottomDialog(sheet, false);
 
         // kartu game: nama + paket | ikon | Game Mode + mode terpilih
         FrameLayout headBox = new FrameLayout(this);

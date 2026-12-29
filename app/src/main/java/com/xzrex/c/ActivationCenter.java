@@ -74,12 +74,10 @@ final class ActivationCenter {
         if (live != null && live.dlg != null && live.dlg.isShowing()) live.update();
     }
 
-    /** Level aktivasi 0..3: 1 = semua izin aktif atau Shizuku berjalan (otomatis), 2 = izin akses aktif, 3 = izin Root aktif. */
+    /** Level aktivasi 0..3: 1 = Shizuku terdeteksi berjalan (otomatis), 2 = izin akses aktif, 3 = izin Root aktif. */
     static int level(Context c) {
         if (Sh.rootGranted()) return 3;
-        if (Sh.ready2()) return 2;
-        // Level 1 otomatis bila semua izin aktif atau Shizuku terdeteksi
-        return Sh.ready1() || PermissionDialog.allGranted(c) ? 1 : 0;
+        return Sh.ready2() ? 2 : (Sh.ready1() ? 1 : 0);
     }
 
     /** Petunjuk singkat langkah berikutnya, kosong bila sudah level 3. */
@@ -172,9 +170,7 @@ final class ActivationCenter {
     private String subText(int lv) {
         String s = "Level " + lv + "/3";
         boolean on = lv >= 2 && !sp.getBoolean("stopped", false);
-        if (!on) {
-            return s;
-        }
+        if (!on) return s + " \u2022 " + t("Choose an access method", "Pilih metode akses");
         long since = sp.getLong("last_run", 0);
         if (since == 0) {
             since = System.currentTimeMillis();

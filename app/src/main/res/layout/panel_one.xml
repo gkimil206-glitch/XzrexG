@@ -18,8 +18,7 @@
         android:layout_marginLeft="0dp"
         android:layout_marginTop="0dp"
         android:scaleType="fitXY"
-        android:src="@drawable/gp_p1_frame_line"
-        android:tint="#9BD49F" />
+        android:src="@drawable/gp_p1_frame_line" />
     <ImageView
         android:id="@+id/p1_bl0"
         android:layout_width="30.5dp"
@@ -290,7 +289,7 @@
             android:layout_marginLeft="36.5dp"
             android:layout_marginTop="15.5dp"
             android:scaleType="fitXY"
-            android:src="@drawable/gp_ic_gear" />
+            android:src="@drawable/gp_ic_refresh" />
         <TextView
             android:layout_width="104dp"
             android:layout_height="wrap_content"
@@ -304,7 +303,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Settings"
+            android:text="Refresh&#10;Rate"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -463,7 +462,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Sensitivity&#10;Settings"
+            android:text="Pengaturan&#10;Sensitivity"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -569,7 +568,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Lock&#10;Orientation"
+            android:text="Kunci&#10;Orientasi"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -608,7 +607,7 @@
             android:layout_marginLeft="36.5dp"
             android:layout_marginTop="15.5dp"
             android:scaleType="fitXY"
-            android:src="@drawable/gp_ic_coord" />
+            android:src="@drawable/gp_ic_dnd" />
         <TextView
             android:layout_width="104dp"
             android:layout_height="wrap_content"
@@ -622,7 +621,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Show&#10;Coordinates"
+            android:text="Dot&#10;Not Disturb"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -661,7 +660,7 @@
             android:layout_marginLeft="36.5dp"
             android:layout_marginTop="15.5dp"
             android:scaleType="fitXY"
-            android:src="@drawable/gp_ic_touch" />
+            android:src="@drawable/gp_ic_rec" />
         <TextView
             android:layout_width="104dp"
             android:layout_height="wrap_content"
@@ -675,7 +674,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Show&#10;Touches"
+            android:text="Records"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -728,7 +727,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Clean&#10;RAM"
+            android:text="Pembersih&#10;Ram"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -767,7 +766,7 @@
             android:layout_marginLeft="36.5dp"
             android:layout_marginTop="15.5dp"
             android:scaleType="fitXY"
-            android:src="@drawable/gp_ic_voice" />
+            android:src="@drawable/gp_ic_ping" />
         <TextView
             android:layout_width="104dp"
             android:layout_height="wrap_content"
@@ -781,7 +780,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Voice&#10;Changer"
+            android:text="Ping&#10;Optimizer"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -820,7 +819,7 @@
             android:layout_marginLeft="36.5dp"
             android:layout_marginTop="15.5dp"
             android:scaleType="fitXY"
-            android:src="@drawable/gp_ic_power" />
+            android:src="@drawable/gp_ic_speed" />
         <TextView
             android:layout_width="104dp"
             android:layout_height="wrap_content"
@@ -834,7 +833,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Stop&#10;App"
+            android:text="Speed&#10;UP"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -865,8 +864,7 @@
             android:layout_marginLeft="0dp"
             android:layout_marginTop="10dp"
             android:scaleType="fitXY"
-            android:src="@drawable/gp_p1_diamond"
-        android:tint="#9BD49F" />
+            android:src="@drawable/gp_p1_diamond" />
     </FrameLayout>
     <FrameLayout
         android:id="@+id/p1_sl1"
@@ -895,8 +893,7 @@
             android:layout_marginLeft="0dp"
             android:layout_marginTop="10dp"
             android:scaleType="fitXY"
-            android:src="@drawable/gp_p1_diamond"
-        android:tint="#9BD49F" />
+            android:src="@drawable/gp_p1_diamond" />
     </FrameLayout>
     <ImageView
         android:layout_width="28dp"

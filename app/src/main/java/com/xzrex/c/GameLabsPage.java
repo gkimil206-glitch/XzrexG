@@ -163,7 +163,6 @@ final class GameLabsPage {
             }
         }
         section("Feature Settings");
-        if (visual && VoiceChanger.available()) add(voiceCard());
         if (visual) add(toggleCard("Session Monitor", "Pemantauan performa perangkat saat bermain", "monitor_on_launch", false, R.drawable.art_monitor));
         if (config) {
             add(autoCard());
@@ -280,9 +279,7 @@ final class GameLabsPage {
     // ------------------------------------------------------------------ shell & sistem
 
     private void shell(final String cmd, final Runnable ok, final Runnable fail) {
-        // Perintah shell tetap butuh Shizuku/ADB/Root, izin biasa saja tidak cukup
-        if (!Sh.ready1()) {
-            ActivationCenter.show(a);
+        if (!ActivationCenter.requireLevel1(a)) {
             if (fail != null) fail.run();
             return;
         }
@@ -610,80 +607,16 @@ final class GameLabsPage {
         return c;
     }
 
-    private View voiceCard() {
-        if (Plans.rank(a) < 1) {
-            return card("Pengubah Suara (PRO)", "Khusus paket Pro ke atas.", R.drawable.gp_ic_voice, null);
-        }
-        final boolean rec = VoiceChanger.recording();
-        LinearLayout c = card("Pengubah Suara", "Rekam maks. 10 detik lalu dengarkan hasilnya. Suara di dalam game tidak berubah.",
-                R.drawable.gp_ic_voice, btn(rec ? "Stop" : "Rekam", true, v -> toggleRecord()));
-        c.addView(chipRow(VoiceChanger.NAMES, sp.getInt("voice_fx", 0), i -> {
-            sp.edit().putInt("voice_fx", i).apply();
-            render();
-        }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 12, 0, 8));
-        final TextView pv = val(sp.getInt("voice_amount", 50) + "%");
-        c.addView(slim("Kekuatan", pv, sp.getInt("voice_amount", 50) / 100f, p -> {
-            int n = Math.round(p * 100);
-            sp.edit().putInt("voice_amount", n).apply();
-            pv.setText(n + "%");
-        }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 4, 0, 8));
-        c.addView(btn("Putar", false, v -> {
-            if (VoiceChanger.hasClip()) {
-                VoiceChanger.play(sp.getInt("voice_fx", 0), sp.getInt("voice_amount", 50) / 100f);
-            }
-        }), Ui.lp(Ui.MATCH, Ui.WRAP));
-        return c;
-    }
-
-    private void toggleRecord() {
-        if (VoiceChanger.recording()) {
-            VoiceChanger.stopRecording();
-            return;
-        }
-        if (a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
-                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 71);
-            return;
-        }
-        VoiceChanger.record(this::render);
-        render();
-    }
-
     private View macroCard() {
         boolean on = MacroService.instance != null;
         return card("Macro", on ? "Layanan aktif. Atur tombol G dari tile Macro di Floating Panel."
                         : "Layanan belum aktif. Nyalakan Xzrex Macro di Aksesibilitas.", R.drawable.art_macro,
-                btn("Aksesibilitas", true, v -> enableMacro()));
-    }
-
-    /** Dengan akses shell: nyalakan Xzrex Macro langsung. Tanpa itu: buka halaman Aksesibilitas. */
-    private void enableMacro() {
-        if (MacroService.instance != null || !Sh.ready2()) {
-            openAccessibility();
-            return;
-        }
-        final String cmd = "S=" + a.getPackageName() + "/" + MacroService.class.getName() + "\n"
-                + "C=$(settings get secure enabled_accessibility_services)\n"
-                + "case \"$C\" in\n"
-                + "  *\"$S\"*) ;;\n"
-                + "  null|\"\") settings put secure enabled_accessibility_services \"$S\" ;;\n"
-                + "  *) settings put secure enabled_accessibility_services \"$C:$S\" ;;\n"
-                + "esac\n"
-                + "settings put secure accessibility_enabled 1";
-        new Thread(() -> {
-            final boolean ok = Sh.run(cmd) == 0;
-            a.runOnUiThread(() -> {
-                if (ok) scroll.postDelayed(this::render, 800);
-                else openAccessibility();
-            });
-        }).start();
-    }
-
-    private void openAccessibility() {
-        try {
-            a.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        } catch (RuntimeException ignored) {
-        }
+                btn("Aksesibilitas", true, v -> {
+                    try {
+                        a.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                    } catch (RuntimeException ignored) {
+                    }
+                }));
     }
 
     private View hwCard() {
@@ -1120,9 +1053,8 @@ final class GameLabsPage {
 
     private void applySens() {
         if (!sp.getBoolean("sens_on", false)) return;
-        int max = Plans.sensMax(a);
-        float avg = (Math.min(max, sp.getInt("sens_h", 20)) + Math.min(max, sp.getInt("sens_v", 20))) / 2f / 10f;
-        float v = Math.min(max / 10f, avg + sp.getInt("sens_boost", 0) * 0.15f);
+        float avg = (sp.getInt("sens_h", 20) + sp.getInt("sens_v", 20)) / 2f / 10f;
+        float v = avg + sp.getInt("sens_boost", 0) * 0.15f;
         int speed = Math.max(-7, Math.min(7, Math.round((v - 0.5f) / 4.5f * 14f - 7f)));
         setSysInt("pointer_speed", speed);
     }
@@ -1136,24 +1068,23 @@ final class GameLabsPage {
         });
         LinearLayout c = card("Sensitivity", "Atur kecepatan pointer saat bermain", R.drawable.art_macro, s);
         if (on) {
-            final int max = Plans.sensMax(a);
-            final int[] preset = {10, 20, Math.min(35, max)};
+            final int[] preset = {10, 20, 35};
             c.addView(chipRow(new String[]{"Low", "Mid", "High", "Custom"}, sp.getInt("sens_mode", 3), i -> {
                 sp.edit().putInt("sens_mode", i).apply();
                 if (i < 3) sp.edit().putInt("sens_h", preset[i]).putInt("sens_v", preset[i]).apply();
                 applySens();
                 render();
             }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 12, 0, 8));
-            final TextView hv = val(String.format(java.util.Locale.US, "%.2fx", Math.min(max, sp.getInt("sens_h", 20)) / 10f));
-            c.addView(slim("Horizontal", hv, (Math.min(max, sp.getInt("sens_h", 20)) - 5) / (max - 5f), p -> {
-                int v = 5 + Math.round(p * (max - 5));
+            final TextView hv = val(String.format(java.util.Locale.US, "%.2fx", sp.getInt("sens_h", 20) / 10f));
+            c.addView(slim("Horizontal", hv, (sp.getInt("sens_h", 20) - 5) / 45f, p -> {
+                int v = 5 + Math.round(p * 45);
                 sp.edit().putInt("sens_h", v).putInt("sens_mode", 3).apply();
                 hv.setText(String.format(java.util.Locale.US, "%.2fx", v / 10f));
                 applySens();
             }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 4, 0, 4));
-            final TextView vv = val(String.format(java.util.Locale.US, "%.2fx", Math.min(max, sp.getInt("sens_v", 20)) / 10f));
-            c.addView(slim("Vertical", vv, (Math.min(max, sp.getInt("sens_v", 20)) - 5) / (max - 5f), p -> {
-                int v = 5 + Math.round(p * (max - 5));
+            final TextView vv = val(String.format(java.util.Locale.US, "%.2fx", sp.getInt("sens_v", 20) / 10f));
+            c.addView(slim("Vertical", vv, (sp.getInt("sens_v", 20) - 5) / 45f, p -> {
+                int v = 5 + Math.round(p * 45);
                 sp.edit().putInt("sens_v", v).putInt("sens_mode", 3).apply();
                 vv.setText(String.format(java.util.Locale.US, "%.2fx", v / 10f));
                 applySens();

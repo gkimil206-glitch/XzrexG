@@ -45,7 +45,7 @@ import java.util.Locale;
  */
 final class FloatHud {
     private static final int RED = XzTheme.c(0xFFE8281C), CARD = XzTheme.c(0xF2160E0E), MUT = 0xFFB89A9A;
-    private static final int[] COLORS = {0xFFFF201A, 0xFF00E5FF, 0xFFFF3B30, 0xFFFFEB3B, 0xFFFFFFFF, 0xFFFF4081, 0xFFFF9100, 0xFF7C4DFF};
+    private static final int[] COLORS = {0xFF00E676, 0xFF00E5FF, 0xFFFF3B30, 0xFFFFEB3B, 0xFFFFFFFF, 0xFFFF4081, 0xFFFF9100, 0xFF7C4DFF};
 
     private final Context app;
     private final WindowManager wm;
@@ -82,7 +82,7 @@ final class FloatHud {
     private Thread pingThread;
 
     // crosshair
-    private static final int[] CROSS_COLORS = {0xFFFF201A, 0xFFFF3B30, 0xFF00E5FF, 0xFFFFEB3B, 0xFFFFFFFF};
+    private static final int[] CROSS_COLORS = {0xFF00E676, 0xFFFF3B30, 0xFF00E5FF, 0xFFFFEB3B, 0xFFFFFFFF};
     private LinearLayout crossCard;
     private FrameLayout crossView;
     private View dragLayer;
@@ -931,7 +931,7 @@ final class FloatHud {
     private static int MY = 0xFFF2C530, MY_DIM = 0xFF3A3220;
     private static final int MBG = XzTheme.c(0xF2171410), MCARD = XzTheme.c(0xFF221E15),
             MTXT = 0xFFE8E2D4, MMUT = 0xFF9A927E, MBAD = XzTheme.c(0xFFE5533D), MBAD_D = XzTheme.c(0xFF3A1E1A), MDARK = 0xFF1A1405;
-    private static final int[] M_COLORS = {0xFFFF201A, 0xFF00E5FF, 0xFFFF3B30, 0xFFFFEB3B, 0xFFFFFFFF, 0xFFFF4081, 0xFFFF9100, 0xFF7C4DFF};
+    private static final int[] M_COLORS = {0xFF00E676, 0xFF00E5FF, 0xFFFF3B30, 0xFFFFEB3B, 0xFFFFFFFF, 0xFFFF4081, 0xFFFF9100, 0xFF7C4DFF};
 
     private int macroColor() {
         return cfg.getInt("macro_color", M_COLORS[1]);
@@ -1639,12 +1639,12 @@ final class FloatHud {
         // 1. Status Badge (Active / Starting...)
         LinearLayout badge = new LinearLayout(app);
         badge.setGravity(Gravity.CENTER_VERTICAL);
-        badge.setBackground(rounded(0x33FF201A, 12 * dp));
+        badge.setBackground(rounded(0x3300E676, 12 * dp));
         badge.setPadding(Math.round(8 * dp), Math.round(4 * dp), Math.round(10 * dp), Math.round(4 * dp));
         View dot = new View(app);
-        dot.setBackground(rounded(0xFFFF201A, 4 * dp));
+        dot.setBackground(rounded(0xFF00E676, 4 * dp));
         badge.addView(dot, new LinearLayout.LayoutParams(Math.round(7 * dp), Math.round(7 * dp)));
-        TextView badgeTxt = label(macroLocked() ? "Starting..." : "Active", 0xFFFF201A, 11, true);
+        TextView badgeTxt = label(macroLocked() ? "Starting..." : "Active", 0xFF00E676, 11, true);
         LinearLayout.LayoutParams btl = new LinearLayout.LayoutParams(-2, -2);
         btl.leftMargin = Math.round(5 * dp);
         badge.addView(badgeTxt, btl);
@@ -1661,7 +1661,7 @@ final class FloatHud {
         for (int j = 0; j < catTabs.length; j++) {
             final int jj = j;
             boolean isSel = (j == 0);
-            TextView tb = chip(catTabs[j], isSel ? 0xFFFF201A : 0x22FFFFFF, isSel ? 0xFF141815 : 0xFFCCCCCC);
+            TextView tb = chip(catTabs[j], isSel ? 0xFF00E676 : 0x22FFFFFF, isSel ? 0xFF141815 : 0xFFCCCCCC);
             tb.setTextSize(11);
             tb.setPadding(Math.round(12 * dp), 0, Math.round(12 * dp), 0);
             tabs.addView(tb, boxLp(-2, th, 6, 0));
@@ -2392,9 +2392,11 @@ final class FloatHud {
         }
         if (cfg.getBoolean("ping_launch", false)) {
             setPing(true);
+            mask |= 1 << 10;
         }
         if (cfg.getBoolean("awake_launch", false)) {
             setKeepAwake(true);
+            mask |= 1 << 11;
         }
         if (cfg.getBoolean("orient_launch", false)) {
             setOrientationLock(true);
