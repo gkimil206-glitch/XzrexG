@@ -1,0 +1,74 @@
+name: build-native
+# Compile otomatis semua library native (libadbxz, libxzshjni, libxzsh stand-in) dengan Android NDK,
+# lalu bangun APK dari hasilnya. Jalan tiap push yang menyentuh native/ atau xzsh-jni/, atau manual (Run workflow).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'native/**'
+      - 'xzsh-jni/**'
+      - '.github/workflows/build-native.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ninja dan cmake
+        run: sudo apt-get update && sudo apt-get install -y ninja-build cmake
+      - name: Pakai libxzsh.so asli bila sudah ada di jniLibs
+        run: |
+          mkdir -p xzsh-jni/libs/${{ matrix.abi }}
+          if [ -f app/src/main/jniLibs/${{ matrix.abi }}/libxzsh.so ]; then
+            cp app/src/main/jniLibs/${{ matrix.abi }}/libxzsh.so xzsh-jni/libs/${{ matrix.abi }}/
+          fi
+      - name: Build libadbxz.so (${{ matrix.abi }})
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" bash native/build-abi.sh ${{ matrix.abi }}
+      - name: Build libxzshjni.so (${{ matrix.abi }})
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" bash xzsh-jni/build-ndk.sh ${{ matrix.abi }}
+      - name: Daftar hasil
+        run: ls -l app/src/main/jniLibs/${{ matrix.abi }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jniLibs-${{ matrix.abi }}
+          path: app/src/main/jniLibs/${{ matrix.abi }}/*.so
+
+  apk:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: jniLibs-arm64-v8a
+          path: app/src/main/jniLibs/arm64-v8a
+      - uses: actions/download-artifact@v4
+        with:
+          name: jniLibs-armeabi-v7a
+          path: app/src/main/jniLibs/armeabi-v7a
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.2
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XzrexCore-debug
+          path: app/build/outputs/apk/debug/*.apk
+      - name: Simpan .so hasil build ke repo
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f app/src/main/jniLibs
+          git diff --cached --quiet || (git commit -m "ci: update native libs [skip ci]" && git push)

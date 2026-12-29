@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="g_bg">#121110</color>
+    <color name="g_card">#1F1D1B</color>
+    <color name="g_line">#34302C</color>
+    <color name="g_accent">#D4281C</color>
+    <color name="g_orange">#FF3A2A</color>
+    <color name="g_red">#FF3A1C</color>
+    <color name="black_bg">#0D0D0D</color>
+</resources>

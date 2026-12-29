@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "config": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'ADMIN_EMAIL_DI_SINI'",
+      "contactUrl": {
+        ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length < 512"
+      },
+      "update": {
+        "url": {
+          ".validate": "newData.isString() && (newData.val() === '' || newData.val().beginsWith('https://'))"
+        }
+      }
+    },
+    "users": {
+      ".read": "auth != null && auth.token.email === 'ADMIN_EMAIL_DI_SINI'",
+      "$id": {
+        ".read": "auth != null",
+        "plan": {
+          ".write": "auth != null && auth.token.email === 'ADMIN_EMAIL_DI_SINI'",
+          ".validate": "newData.isString() && (newData.val() === 'FREE' || newData.val() === 'PRO' || newData.val() === 'MAX' || newData.val() === 'ULTRA')"
+        },
+        "until": {
+          ".write": "auth != null && auth.token.email === 'ADMIN_EMAIL_DI_SINI'",
+          ".validate": "newData.isNumber()"
+        },
+        "id": {
+          ".write": "auth != null"
+        },
+        "model": {
+          ".write": "auth != null"
+        },
+        "package": {
+          ".write": "auth != null"
+        },
+        "sdk": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        },
+        "lastSeen": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        },
+        "firstSeen": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    }
+  }
+}

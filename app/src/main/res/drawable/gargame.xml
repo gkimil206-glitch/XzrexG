@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder ikon game. Ganti isi file ini dengan vector Anda sendiri. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:fillColor="#FF1C1716"
+        android:pathData="M30,6 H90 A24,24 0 0 1 114,30 V90 A24,24 0 0 1 90,114 H30 A24,24 0 0 1 6,90 V30 A24,24 0 0 1 30,6 Z" />
+    <path
+        android:fillColor="#FFE8281C"
+        android:pathData="M48,34 L88,60 L48,86 Z" />
+</vector>

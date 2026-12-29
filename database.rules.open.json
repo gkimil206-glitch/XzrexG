@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "users": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        "plan": {
+          ".validate": "newData.isString() && (newData.val() === 'FREE' || newData.val() === 'PRO' || newData.val() === 'MAX' || newData.val() === 'ULTRA')"
+        },
+        "until": {
+          ".validate": "newData.isNumber()"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber()"
+        },
+        "firstSeen": {
+          ".validate": "newData.isNumber()"
+        },
+        "sdk": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "config": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

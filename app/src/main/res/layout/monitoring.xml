@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+  <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/background" android:layout_width="wrap_content" android:layout_height="wrap_content">
+    <ImageView android:id="@+id/holder_icon" android:visibility="gone" android:padding="5dp" android:focusable="false" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_logo2" android:scaleType="fitCenter">
+    </ImageView>
+    <LinearLayout android:gravity="center_vertical|left" android:orientation="horizontal" android:id="@+id/menu" android:padding="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp">
+      <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/signalitem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="8dp">
+        <ImageView android:id="@+id/signal_icon" android:padding="2dp" android:focusable="false" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/mon_signal" android:scaleType="fitXY">
+        </ImageView>
+        <TextView android:textSize="10sp" android:textColor="#FFFFFFFF" android:id="@+id/signal_value" android:focusable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7ms" android:singleLine="true">
+        </TextView>
+      </LinearLayout>
+      <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/bateraiitem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="8dp">
+        <com.xzrex.c.RogBatteryView android:id="@+id/battery_icon" android:focusable="false" android:layout_width="8dp" android:layout_height="16dp" android:layout_marginRight="5dp">
+        </com.xzrex.c.RogBatteryView>
+        <TextView android:textSize="10sp" android:textColor="#FFFFFFFF" android:id="@+id/battery_value" android:focusable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%" android:singleLine="true">
+        </TextView>
+      </LinearLayout>
+      <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/suhuitem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="8dp">
+        <ImageView android:id="@+id/thermostat_icon" android:padding="2dp" android:focusable="false" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/mon_thermostat" android:scaleType="fitXY">
+        </ImageView>
+        <TextView android:textSize="10sp" android:textColor="#FFFFFFFF" android:id="@+id/thermostat_value" android:focusable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°C" android:singleLine="true">
+        </TextView>
+      </LinearLayout>
+      <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/fpsitem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="8dp">
+        <ImageView android:id="@+id/fps_icon" android:padding="2dp" android:focusable="false" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/mon_layers" android:scaleType="fitXY">
+        </ImageView>
+        <TextView android:textSize="10sp" android:textColor="#FFFFFFFF" android:id="@+id/fps_value" android:focusable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="60 FPS" android:singleLine="true">
+        </TextView>
+      </LinearLayout>
+      <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/waktuitem" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <ImageView android:id="@+id/time_icon" android:padding="3dp" android:focusable="false" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/mon_time" android:scaleType="fitXY">
+        </ImageView>
+        <TextView android:textSize="10sp" android:textColor="#FFFFFFFF" android:id="@+id/time_value" android:focusable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="2dp" android:text="21.06.07" android:singleLine="true" android:layout_weight="1">
+        </TextView>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>
