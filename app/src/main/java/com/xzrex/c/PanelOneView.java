@@ -200,7 +200,7 @@ public class PanelOneView extends ScaledPanel {
 
     /** Semua warna panel mengikuti warna tema Xzrex. */
     private void applyAccent() {
-        accent = PANEL_GREEN;
+        accent = 0xFFFF201A;
         segOn = accent;
         segOff = shade(accent, 0.22f);
         tileGlow = shade(accent, 0.42f);

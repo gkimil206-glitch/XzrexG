@@ -6,6 +6,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -135,6 +136,7 @@ final class SettingsPage {
         holder.removeAllViews();
         add(envCard());
         add(basicCard());
+        add(floatCard());
         add(supportCard());
         scroll.post(() -> scroll.scrollTo(0, y));
     }
@@ -271,6 +273,35 @@ final class SettingsPage {
             row.addView(f, Sx.lpm(0, Sx.dp(50), 1, i == 0 ? 0 : 5, 0, i == SWATCH.length - 1 ? 0 : 5, 0));
         }
         return row;
+    }
+
+
+    // ------------------------------------------------------------------ Floating
+
+    private View floatCard() {
+        LinearLayout c = card();
+        c.addView(Sx.text(a, t("Floating", "Floating"), 16, MUTED, false));
+        boolean ov = android.os.Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(a);
+        c.addView(navRow(t("Overlay permission", "Izin tampil di atas aplikasi"), ov ? t("Granted", "Aktif") : t("Not granted", "Belum aktif"), v -> {
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                a.startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.getPackageName())));
+            }
+        }), Sx.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 6, 0, 0));
+        c.addView(navRow(t("Floating animation", "Animasi Floating"), FloatAnim.NAMES[FloatAnim.style(a)], v ->
+                new android.app.AlertDialog.Builder(a).setTitle(t("Show/hide animation", "Animasi show/hide floating"))
+                        .setSingleChoiceItems(FloatAnim.NAMES, FloatAnim.style(a), (d, which) -> {
+                            sp.edit().putInt("float_anim", which).apply();
+                            d.dismiss();
+                            render();
+                        }).show()));
+        c.addView(navRow(t("Animation speed", "Kecepatan Animasi"), FloatAnim.SPEEDS[FloatAnim.speedIdx(a)], v ->
+                new android.app.AlertDialog.Builder(a).setTitle(t("Animation speed", "Kecepatan Animasi"))
+                        .setSingleChoiceItems(FloatAnim.SPEEDS, FloatAnim.speedIdx(a), (d, which) -> {
+                            sp.edit().putInt("float_anim_speed", which).apply();
+                            d.dismiss();
+                            render();
+                        }).show()));
+        return c;
     }
 
     // ------------------------------------------------------------------ Support Us

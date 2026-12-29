@@ -173,9 +173,7 @@ final class ActivationCenter {
         String s = "Level " + lv + "/3";
         boolean on = lv >= 2 && !sp.getBoolean("stopped", false);
         if (!on) {
-            String perm = PermissionDialog.allGranted(a) ? t("Permissions OK", "Izin lengkap")
-                    : t("Choose an access method", "Pilih metode akses");
-            return s + " \u2022 " + perm;
+            return s;
         }
         long since = sp.getLong("last_run", 0);
         if (since == 0) {

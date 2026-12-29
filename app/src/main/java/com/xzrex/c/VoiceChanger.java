@@ -35,7 +35,7 @@ final class VoiceChanger {
     private static native void process(short[] pcm, int count, int rate, int effect, float amount);
 
     static final String[] NAMES = {"Normal", "Anak Cewek", "Lembut", "Radio", "Robot", "Berat", "Monster",
-            "Tupai", "Gema", "Alien", "Anak Cowok", "Cewek", "Cowok"};
+            "Tupai", "Gema", "Alien", "Anak Cowok"};
 
     static boolean available() {
         return NATIVE_OK;
