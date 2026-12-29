@@ -11,6 +11,7 @@ public final class DeviceId {
     public static String get(Context c) {
         if (cachedId != null) return cachedId;
         try {
+            // Hardware Fingerprint unik dari perangkat fisik
             String hw = Build.BOARD + Build.BRAND + Build.DEVICE + Build.HARDWARE + Build.MANUFACTURER + Build.MODEL + Build.PRODUCT;
             MessageDigest md = MessageDigest.getInstance("MD5");
             byte[] hash = md.digest(hw.getBytes("UTF-8"));

@@ -64,13 +64,13 @@ final class GameGfx {
         sp(c).edit().putInt("tex_" + pkg, Math.max(0, Math.min(TEX_OFF, idx))).apply();
     }
 
-    /** Daftar fitur ANGLE untuk tingkat idx: 0 = paling burik (offset LOD 4), 4 = ROG (tanpa offset), 5 = mati. */
+    /** Daftar fitur ANGLE untuk tingkat idx: 0 = paling burik (offset LOD 4), 4 = ROG (tanpa offset, tidak kotak-kotak), 5 = mati. */
     private static String featureFor(int idx) {
         if (idx >= TEX_OFF) return "";
         int lod = 4 - idx;
-        String f = "forceNearestFiltering:disableAnisotropicFiltering";
-        if (lod > 0) f += ":forceTextureLodOffset" + lod;
-        return f;
+        // Offset 0 dengan nearest filtering membuat tekstur kotak-kotak, jadi ROG tidak memakainya
+        if (lod == 0) return "disableAnisotropicFiltering";
+        return "forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset" + lod;
     }
 
     private static boolean setFeat(Context c, int idx) {
@@ -125,16 +125,42 @@ final class GameGfx {
         }, "xz-tex").start();
     }
 
-    /** Tingkat yang sama untuk semua game di library. */
+    /** Game di library ditambah semua game terpasang di HP. */
+    private static java.util.ArrayList<String> allGames(Context c) {
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
+        for (Game g : GameStore.games) set.add(g.pkg);
+        java.util.List<String> popular = java.util.Arrays.asList(POPULAR);
+        for (android.content.pm.ApplicationInfo a : c.getPackageManager().getInstalledApplications(0)) {
+            boolean game = (a.flags & android.content.pm.ApplicationInfo.FLAG_IS_GAME) != 0
+                    || (Build.VERSION.SDK_INT >= 26 && a.category == android.content.pm.ApplicationInfo.CATEGORY_GAME)
+                    || popular.contains(a.packageName);
+            if (game) set.add(a.packageName);
+        }
+        set.remove(c.getPackageName());
+        java.util.ArrayList<String> out = new java.util.ArrayList<>();
+        for (String p : set) if (p.matches("[A-Za-z0-9._]+")) out.add(p);
+        return out;
+    }
+
+    /** Tingkat yang sama untuk semua game di HP. */
     static void setTextureAll(final Context ctx, final int idx, final Done cb) {
         final Context c = ctx.getApplicationContext();
-        final java.util.ArrayList<String> pk = new java.util.ArrayList<>();
-        for (Game g : GameStore.games) pk.add(g.pkg);
         new Thread(() -> {
-            boolean ok = !pk.isEmpty();
+            boolean ok = false;
             try {
-                for (String p : pk) ok &= applyOne(c, p, idx, false);
-            } catch (Throwable t) {
+                java.util.ArrayList<String> pk = allGames(c);
+                boolean off = idx >= TEX_OFF;
+                // Daftar driver ditulis sekali untuk semua paket
+                ok = !pk.isEmpty() && writeDrivers(pk, off ? "default" : "angle") && setFeat(c, idx);
+                if (ok) {
+                    for (String p : pk) {
+                        setTexPref(c, p, idx);
+                        sp(c).edit().putInt("drv_" + p, off ? 0 : 2).apply();
+                        GameStore.putBool("angle_" + p, !off);
+                        Sh.exec("am force-stop " + p);
+                    }
+                }
+            } catch (Throwable ignored) {
                 ok = false;
             }
             final boolean res = ok;

@@ -7,8 +7,7 @@ import rikka.shizuku.Shizuku;
 public final class ShizukuHelper {
     public static final int REQ_CODE = 1001;
 
-    /** Hanya dipanggil saat tombol Start / Activate ditekan oleh pengguna. */
-    public static void requestOnStart(Activity a, Runnable onGranted) {
+    public static void checkAndRequest(Activity a, Runnable onGranted) {
         if (!Shizuku.pingBinder()) {
             return;
         }

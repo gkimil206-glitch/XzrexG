@@ -2392,11 +2392,9 @@ final class FloatHud {
         }
         if (cfg.getBoolean("ping_launch", false)) {
             setPing(true);
-            mask |= 1 << 10;
         }
         if (cfg.getBoolean("awake_launch", false)) {
             setKeepAwake(true);
-            mask |= 1 << 11;
         }
         if (cfg.getBoolean("orient_launch", false)) {
             setOrientationLock(true);
