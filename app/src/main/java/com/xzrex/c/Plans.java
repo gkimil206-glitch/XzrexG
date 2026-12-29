@@ -16,10 +16,10 @@ final class Plans {
         return 0;
     }
 
-    /** Batas Sensitivity (nilai x10): Free 2.0, Pro 3.1, Max dan Ultra 5.0. */
+    /** Batas Sensitivity (nilai x10): Free 2.0, Pro 3.1, Max 4.0, Ultra 5.0. */
     static int sensMax(Context c) {
         int r = rank(c);
-        return r == 0 ? 20 : r == 1 ? 31 : 50;
+        return r == 0 ? 20 : r == 1 ? 31 : r == 2 ? 40 : 50;
     }
 
     /** Hanya batas paket yang sedang dipakai, mis. "Free 2.0x". */
@@ -35,10 +35,10 @@ final class Plans {
         return r == 0 ? 2 : r == 1 ? 4 : r == 2 ? 6 : 10;
     }
 
-    /** Interval Macro tercepat (ms): Free 50, Pro 10, Max dan Ultra 1. */
+    /** Interval Macro tercepat (ms): Free 50, Pro 20, Max 10, Ultra 1. */
     static int macroMinMs(Context c) {
         int r = rank(c);
-        return r == 0 ? 50 : r == 1 ? 10 : 1;
+        return r == 0 ? 50 : r == 1 ? 20 : r == 2 ? 10 : 1;
     }
 
     /** Macro multi-touch (beberapa G sekaligus): Max dan Ultra. */

@@ -64,6 +64,7 @@ public class MainActivity extends XzActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Ui.init(this);
+        Ads.init(this);
         Sh.ctx = getApplicationContext();
         GameStore.init(this);
         Ui.edge(this);
@@ -126,6 +127,8 @@ public class MainActivity extends XzActivity {
         pager.addView(page1, new ViewGroup.MarginLayoutParams(Ui.MATCH, Ui.MATCH));
         pager.addView(page2, new ViewGroup.MarginLayoutParams(Ui.MATCH, Ui.MATCH));
         nav.setupWithViewPager(pager);
+        mainPager = pager;
+        openTab(getIntent());
 
         final FrameLayout host = new FrameLayout(this);
         host.setBackground(Ui.res(this, R.drawable.bg_lobby));
@@ -183,6 +186,7 @@ public class MainActivity extends XzActivity {
         @Override
         public void run() {
             Sh.pullBinder();
+            askShizuku();
             if (levelTv != null) {
                 updateRunning();
                 updateLevel();
@@ -230,7 +234,27 @@ public class MainActivity extends XzActivity {
         refresh();
     }
 
-    private static boolean autoActShown;
+    private InoViewPager mainPager;
+
+    private void openTab(android.content.Intent i) {
+        final int tab = i == null ? -1 : i.getIntExtra("tab", -1);
+        if (tab >= 0 && mainPager != null) mainPager.post(() -> mainPager.setCurrentItem(tab, false));
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        openTab(i);
+    }
+
+    private static boolean autoActShown, shizukuAsked;
+
+    /** Munculkan dialog izin Shizuku begitu layanannya terdeteksi. */
+    private void askShizuku() {
+        if (shizukuAsked || !Sh.running() || Sh.granted()) return;
+        shizukuAsked = true;
+        Sh.requestPermission();
+    }
 
     /** Bila Xzrex belum aktif saat aplikasi dibuka, Activation Center muncul sendiri (sekali per sesi). */
     private void autoActivation() {
@@ -502,7 +526,7 @@ public class MainActivity extends XzActivity {
         spacePill.addView(pt, new FrameLayout.LayoutParams(Ui.WRAP, Ui.MATCH, Gravity.CENTER));
         spacePill.setClickable(true);
         spacePill.setOnClickListener(v -> {
-            if (ActivationCenter.level(this) < 2) {
+            if (ActivationCenter.level(this) < 1) {
                 ActivationCenter.onDismiss = this::updateRunning;
                 ActivationCenter.show(this);
                 return;
@@ -612,9 +636,9 @@ public class MainActivity extends XzActivity {
         return b;
     }
 
-    /** Add Game: bila akses Level 2 belum aktif, tampilkan Activation Center dulu. */
+    /** Add Game: bila akses Level 1 belum aktif, tampilkan Activation Center dulu. */
     private void addGameClick() {
-        if (ActivationCenter.level(this) < 2) {
+        if (ActivationCenter.level(this) < 1) {
             ActivationCenter.onDismiss = this::updateRunning;
             ActivationCenter.show(this);
             return;
