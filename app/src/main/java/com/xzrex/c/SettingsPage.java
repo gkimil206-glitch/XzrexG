@@ -135,7 +135,6 @@ final class SettingsPage {
         holder.removeAllViews();
         add(envCard());
         add(basicCard());
-        add(FloatSettingsCard.build(a, this::render));
         add(supportCard());
         scroll.post(() -> scroll.scrollTo(0, y));
     }

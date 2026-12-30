@@ -525,7 +525,7 @@ public class MainActivity extends XzActivity {
         spacePill.addView(pt, new FrameLayout.LayoutParams(Ui.WRAP, Ui.MATCH, Gravity.CENTER));
         spacePill.setClickable(true);
         spacePill.setOnClickListener(v -> {
-            if (ActivationCenter.level(this) < 2) {
+            if (false && ActivationCenter.level(this) < 2) {
                 ActivationCenter.onDismiss = this::updateRunning;
                 ActivationCenter.show(this);
                 return;
@@ -637,7 +637,7 @@ public class MainActivity extends XzActivity {
 
     /** Add Game: bila akses Level 1 belum aktif, tampilkan Activation Center dulu. */
     private void addGameClick() {
-        if (ActivationCenter.level(this) < 2) {
+        if (false && ActivationCenter.level(this) < 2) {
             ActivationCenter.onDismiss = this::updateRunning;
             ActivationCenter.show(this);
             return;
