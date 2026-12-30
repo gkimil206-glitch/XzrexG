@@ -959,28 +959,9 @@ final class FloatHud {
     }
 
     private SeekBar ySeek(int max, int val, SeekBar.OnSeekBarChangeListener l) {
-        SeekBar s = new SeekBar(app);
+        SeekBar s = new XzSeekBar(app);
         s.setMax(max);
         s.setProgress(val);
-        int th = Math.round(6 * dp);
-        GradientDrawable bg = rounded(0xFF3A3626, th / 2f);
-        bg.setSize(-1, th);
-        GradientDrawable pr = rounded(MY, th / 2f);
-        pr.setSize(-1, th);
-        android.graphics.drawable.ClipDrawable clip = new android.graphics.drawable.ClipDrawable(pr, Gravity.START,
-                android.graphics.drawable.ClipDrawable.HORIZONTAL);
-        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
-                new android.graphics.drawable.Drawable[]{bg, clip});
-        ld.setId(0, android.R.id.background);
-        ld.setId(1, android.R.id.progress);
-        s.setProgressDrawable(ld);
-        GradientDrawable thumb = new GradientDrawable();
-        thumb.setShape(GradientDrawable.OVAL);
-        thumb.setColor(MY);
-        thumb.setSize(Math.round(20 * dp), Math.round(20 * dp));
-        s.setThumb(thumb);
-        s.setSplitTrack(false);
-        s.setPadding(Math.round(10 * dp), 0, Math.round(10 * dp), 0);
         s.setOnSeekBarChangeListener(l);
         return s;
     }
