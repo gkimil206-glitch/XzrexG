@@ -179,7 +179,41 @@ public class GameSpaceActivity extends XzActivity {
 
     private final ArrayList<FrameLayout> tiles = new ArrayList<>();
     private android.widget.HorizontalScrollView strip;
-    private TextView heroSub, chipTime, chipVer;
+    private TextView heroSub, chipTime, chipVer, big;
+    private boolean ind() {
+        return "id".equals(getSharedPreferences("xzrex_cfg", MODE_PRIVATE).getString("lang", "id"));
+    }
+
+    private String t(String en, String id) {
+        return ind() ? id : en;
+    }
+
+    private String texName(int i) {
+        String[] en = {"Pixel", "Blurry", "Low", "Light", "ROG", "Normal"};
+        String[] idn = {"Pixel", "Burik", "Rendah", "Ringan", "ROG", "Normal"};
+        int k = Math.max(0, Math.min(en.length - 1, i));
+        return t(en[k], idn[k]);
+    }
+
+    private String angleText() {
+        int s = GameGfx.angleSupport(this);
+        if (s == 2) return t("Detected", "Terdeteksi");
+        if (s == 1) return t("Maybe, needs an ANGLE package on the system", "Mungkin, butuh paket ANGLE di sistem");
+        return t("Not supported (Android below 10)", "Tidak didukung (Android di bawah 10)");
+    }
+
+    private String boosterDesc(Booster.Mode m) {
+        switch (m) {
+            case QUALITY:
+                return t("Maximum quality. Floating Panel on, no RAM cleaning and no Do Not Disturb.", m.desc);
+            case SAVER:
+                return t("Saves battery and RAM. Cleans RAM before playing, Floating Panel off.", m.desc);
+            case BALANCE:
+                return t("Balanced. Cleans RAM before playing and Floating Panel on.", m.desc);
+            default:
+                return t("Maximum performance. Cleans RAM, force-stops other apps via Shizuku/ADB, Do Not Disturb (if permitted) and Floating Panel on.", m.desc);
+        }
+    }
 
     private void buildUi() {
         // ===== bar atas: tab Game / Game Settings di kiri, status di kanan =====
@@ -233,18 +267,21 @@ public class GameSpaceActivity extends XzActivity {
         tag.setPadding(dp(8), dp(3), dp(8), dp(3));
         tag.setBackground(round(0x00000000, 3, 0xFFFFFFFF, 1f));
         hero.addView(tag, Ui.lp(Ui.WRAP, Ui.WRAP));
-        TextView big = text("Continue where you left off", 32, 0xFFFFFFFF, false);
+        big = text("", 32, 0xFFFFFFFF, false);
         big.setShadowLayer(10, 0, 2, 0xAA000000);
+        big.setSingleLine(true);
+        big.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        big.setMaxWidth(dp(520));
         hero.addView(big, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 10, 0, 0));
         heroSub = text("", 15, 0xCCFFFFFF, false);
         hero.addView(heroSub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 2, 6, 0, 0));
         LinearLayout btns = new LinearLayout(this);
-        TextView play = text("Play Game", 18, 0xFFFFFFFF, true);
+        TextView play = text(t("Play Game", "Main Game"), 18, 0xFFFFFFFF, true);
         play.setGravity(Gravity.CENTER);
         play.setBackground(round(accent(), 28, 0, 0));
         play.setOnClickListener(v -> play());
         btns.addView(play, new LinearLayout.LayoutParams(dp(190), dp(52)));
-        TextView gs = text("Game Settings", 18, 0xFFFFFFFF, true);
+        TextView gs = text(t("Game Settings", "Pengaturan Game"), 18, 0xFFFFFFFF, true);
         gs.setGravity(Gravity.CENTER);
         gs.setBackground(round(0x66202020, 28, 0x55FFFFFF, 1.5f));
         gs.setOnClickListener(v -> showSettings());
@@ -311,29 +348,29 @@ public class GameSpaceActivity extends XzActivity {
         c.setOrientation(LinearLayout.VERTICAL);
         c.setBackground(round(0xF21C1716, 22, C_STROKE, 1.5f));
         c.setPadding(dp(22), dp(20), dp(22), dp(18));
-        c.addView(text("Game Settings", 22, 0xFFFFFFFF, true));
+        c.addView(text(t("Game Settings", "Pengaturan Game"), 22, 0xFFFFFFFF, true));
         c.addView(text(cg.name, 14, C_MUT, false));
-        c.addView(text("Game Grafik", 16, C_TXT, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 14, 0, 2));
-        c.addView(text("Tekstur lewat ANGLE: geser ke kiri supaya makin burik. Tidak mengubah resolusi maupun DPI.", 13, C_MUT, false));
+        c.addView(text(t("Game Graphics", "Grafik Game"), 16, C_TXT, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 14, 0, 2));
+        c.addView(text(t("Textures via ANGLE: slide left for blurrier textures. Does not change resolution or DPI.", "Tekstur lewat ANGLE: geser ke kiri supaya makin burik. Tidak mengubah resolusi maupun DPI."), 13, C_MUT, false));
         int sup = GameGfx.angleSupport(this);
-        c.addView(text("Dukungan ANGLE: " + GameGfx.angleLabel(this), 13, sup == 2 ? 0xFF4CD964 : sup == 1 ? 0xFFE0A21B : XzTheme.c(0xFFE8281C), true),
+        c.addView(text(t("ANGLE support: ", "Dukungan ANGLE: ") + angleText(), 13, sup == 2 ? 0xFF4CD964 : sup == 1 ? 0xFFE0A21B : XzTheme.c(0xFFE8281C), true),
                 Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 4, 0, 0));
         LinearLayout sRow = new LinearLayout(this);
         sRow.setGravity(Gravity.CENTER_VERTICAL);
-        final TextView val = text(GameGfx.TEX_NAMES[GameGfx.texIndex(this, cg)], 20, accent(), true);
+        final TextView val = text(texName(GameGfx.texIndex(this, cg)), 20, accent(), true);
         val.setGravity(Gravity.END);
         final StepBar sb = new StepBar(this, GameGfx.TEX_NAMES.length, GameGfx.texIndex(this, cg), accent());
         final TextView info = text("", 13, C_MUT, false);
         final Runnable upd = () -> {
             int cur = GameGfx.texIndex(this, cg);
             sb.setStep(cur);
-            val.setText(GameGfx.TEX_NAMES[cur]);
-            info.setText(cur >= GameGfx.TEX_OFF ? "Normal: tekstur asli, ANGLE dimatikan untuk game ini."
-                    : "ANGLE aktif. Game ini ditutup paksa saat tingkat diubah, lalu terbaca saat dibuka lagi.");
+            val.setText(texName(cur));
+            info.setText(cur >= GameGfx.TEX_OFF ? t("Normal: original textures, ANGLE is off for this game.", "Normal: tekstur asli, ANGLE dimatikan untuk game ini.")
+                    : t("ANGLE is on. The game is force-closed when the level changes and applied the next time it opens.", "ANGLE aktif. Game ini ditutup paksa saat tingkat diubah, lalu terbaca saat dibuka lagi."));
         };
         upd.run();
         sb.setListener(i -> GameGfx.setTexture(this, cg, i, ok -> {
-            if (!ok) android.widget.Toast.makeText(this, "Gagal menerapkan (cek Shizuku/ADB/Root)", android.widget.Toast.LENGTH_SHORT).show();
+            if (!ok) android.widget.Toast.makeText(this, t("Failed to apply (check Shizuku/ADB/Root)", "Gagal menerapkan (cek Shizuku/ADB/Root)"), android.widget.Toast.LENGTH_SHORT).show();
             upd.run();
         }));
         sRow.addView(sb, Ui.lp(0, Ui.WRAP, 1));
@@ -341,25 +378,18 @@ public class GameSpaceActivity extends XzActivity {
         c.addView(sRow, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 10, 0, 0));
         c.addView(info, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 4, 0, 0));
         LinearLayout act = new LinearLayout(this);
-        TextView reset = text("Reset grafik", 15, 0xFFFFFFFF, true);
+        TextView reset = text(t("Reset graphics", "Reset grafik"), 15, 0xFFFFFFFF, true);
         reset.setGravity(Gravity.CENTER);
         reset.setBackground(round(C_BTN, 22, 0, 0));
         reset.setOnClickListener(v -> GameGfx.setTexture(this, cg, GameGfx.TEX_OFF, ok -> {
-            android.widget.Toast.makeText(this, ok ? "Grafik dikembalikan ke Normal" : "Gagal mengembalikan (cek Shizuku/ADB/Root)", android.widget.Toast.LENGTH_SHORT).show();
+            android.widget.Toast.makeText(this, ok ? t("Graphics restored to Normal", "Grafik dikembalikan ke Normal") : t("Failed to restore (check Shizuku/ADB/Root)", "Gagal mengembalikan (cek Shizuku/ADB/Root)"), android.widget.Toast.LENGTH_SHORT).show();
             upd.run();
         }));
-        TextView all = text("Semua game", 15, 0xFFFFFFFF, true);
-        all.setGravity(Gravity.CENTER);
-        all.setBackground(round(C_BTN, 22, 0, 0));
-        all.setOnClickListener(v -> GameGfx.setTextureAll(this, sb.getStep(), ok -> android.widget.Toast.makeText(this,
-                ok ? "Diterapkan ke semua game: " + GameGfx.TEX_NAMES[sb.getStep()] : "Gagal menerapkan (cek Shizuku/ADB/Root)",
-                android.widget.Toast.LENGTH_SHORT).show()));
-        TextView close = text("Tutup", 15, 0xFFFFFFFF, true);
+        TextView close = text(t("Close", "Tutup"), 15, 0xFFFFFFFF, true);
         close.setGravity(Gravity.CENTER);
         close.setBackground(round(accent(), 22, 0, 0));
         close.setOnClickListener(v -> d.dismiss());
         act.addView(reset, Ui.lpm(0, dp(44), 1, 0, 0, 6, 0));
-        act.addView(all, Ui.lpm(0, dp(44), 1, 3, 0, 3, 0));
         act.addView(close, Ui.lpm(0, dp(44), 1, 6, 0, 0, 0));
         c.addView(act, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 16, 0, 0));
         d.setContentView(c);
@@ -402,7 +432,7 @@ public class GameSpaceActivity extends XzActivity {
         c.setBackground(round(0xF21C1716, 22, C_STROKE, 1.5f));
         c.setPadding(dp(22), dp(20), dp(22), dp(18));
         c.addView(text("Booster", 22, 0xFFFFFFFF, true));
-        c.addView(text("Pilih mode. Mode berlaku saat Play Game.", 13, C_MUT, false), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 2, 0, 0));
+        c.addView(text(t("Choose a mode. It applies when you press Play Game.", "Pilih mode. Mode berlaku saat Play Game."), 13, C_MUT, false), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 2, 0, 0));
         final LinearLayout cards = new LinearLayout(this);
         final Runnable[] rb = new Runnable[1];
         rb[0] = () -> {
@@ -422,13 +452,13 @@ public class GameSpaceActivity extends XzActivity {
                 iv.setColorFilter(sel ? accent() : C_TXT);
                 card.addView(iv, new LinearLayout.LayoutParams(dp(36), dp(36)));
                 card.addView(text(m.label, 15, sel ? accent() : 0xFFFFFFFF, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 8, 0, 0));
-                TextView st = text(sel ? "Aktif" : "Ketuk untuk pilih", 11, C_MUT, false);
+                TextView st = text(sel ? t("Active", "Aktif") : t("Tap to select", "Ketuk untuk pilih"), 11, C_MUT, false);
                 st.setGravity(Gravity.CENTER);
                 card.addView(st, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 2, 0, 0));
                 card.setOnClickListener(v -> {
                     Booster.set(m);
                     rb[0].run();
-                    Dlg.show(this, "Booster", "Mode " + m.label, m.desc, "Tutup", "Oke", null);
+                    Dlg.show(this, "Booster", t("Mode ", "Mode ") + m.label, boosterDesc(m), t("Close", "Tutup"), "OK", null);
                 });
                 cards.addView(card, Ui.lpm(0, Ui.WRAP, 1, first ? 0 : 10, 0, 0, 0));
                 first = false;
@@ -436,7 +466,7 @@ public class GameSpaceActivity extends XzActivity {
         };
         rb[0].run();
         c.addView(cards, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 16, 0, 0));
-        TextView close = text("Tutup", 15, 0xFFFFFFFF, true);
+        TextView close = text(t("Close", "Tutup"), 15, 0xFFFFFFFF, true);
         close.setGravity(Gravity.CENTER);
         close.setBackground(round(accent(), 22, 0, 0));
         close.setOnClickListener(v -> d.dismiss());
@@ -479,8 +509,8 @@ public class GameSpaceActivity extends XzActivity {
         c.setOrientation(LinearLayout.VERTICAL);
         c.setBackground(round(0xF21C1716, 22, C_STROKE, 1.5f));
         c.setPadding(dp(22), dp(20), dp(22), dp(18));
-        c.addView(text("Game Space Settings", 22, 0xFFFFFFFF, true));
-        c.addView(switchRow("Suara video wallpaper", "Putar suara saat wallpaper berupa video.", cfg().getBoolean("gs_sound", false), on -> {
+        c.addView(text(t("Game Space Settings", "Pengaturan Game Space"), 22, 0xFFFFFFFF, true));
+        c.addView(switchRow(t("Wallpaper video sound", "Suara video wallpaper"), t("Play sound when the wallpaper is a video.", "Putar suara saat wallpaper berupa video."), cfg().getBoolean("gs_sound", false), on -> {
             cfg().edit().putBoolean("gs_sound", on).apply();
             if (vp != null) {
                 try {
@@ -490,20 +520,20 @@ public class GameSpaceActivity extends XzActivity {
                 }
             }
         }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 16, 0, 0));
-        c.addView(switchRow("Efek partikel", "Percikan api di latar saat tidak ada wallpaper.", cfg().getBoolean("gs_embers", true), on -> {
+        c.addView(switchRow(t("Particle effect", "Efek partikel"), t("Fire embers in the background when there is no wallpaper.", "Percikan api di latar saat tidak ada wallpaper."), cfg().getBoolean("gs_embers", true), on -> {
             cfg().edit().putBoolean("gs_embers", on).apply();
             boolean hasWall = videoFile().exists() || wallFile().exists();
             embers.setVisibility(!hasWall && on ? View.VISIBLE : View.GONE);
         }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 14, 0, 0));
         LinearLayout act = new LinearLayout(this);
-        TextView del = text("Hapus wallpaper", 15, 0xFFFFFFFF, true);
+        TextView del = text(t("Remove wallpaper", "Hapus wallpaper"), 15, 0xFFFFFFFF, true);
         del.setGravity(Gravity.CENTER);
         del.setBackground(round(C_BTN, 22, 0, 0));
         del.setOnClickListener(v -> {
             d.dismiss();
             confirmRemoveWall();
         });
-        TextView close = text("Tutup", 15, 0xFFFFFFFF, true);
+        TextView close = text(t("Close", "Tutup"), 15, 0xFFFFFFFF, true);
         close.setGravity(Gravity.CENTER);
         close.setBackground(round(accent(), 22, 0, 0));
         close.setOnClickListener(v -> d.dismiss());
@@ -546,8 +576,9 @@ public class GameSpaceActivity extends XzActivity {
             t.addView(Ui.iconPx(this, GameStore.games.get(k), dp(sel ? 128 : 96)), new FrameLayout.LayoutParams(-1, -1));
         }
         nameTv.setText(g.name);
-        String played = g.minutes <= 0 ? "Belum pernah dimainkan" : "Dimainkan " + g.time();
-        heroSub.setText(g.name + "  |  " + played);
+        big.setText(g.name);
+        String played = g.minutes <= 0 ? t("Never played", "Belum pernah dimainkan") : t("Played ", "Dimainkan ") + g.time();
+        heroSub.setText(played);
         chipVer.setText("v" + Ui.ver(this, g.pkg));
         chipTime.setText(g.timeLabel());
         final View sel = tiles.get(idx);
@@ -614,11 +645,11 @@ public class GameSpaceActivity extends XzActivity {
 
     private void confirmRemoveWall() {
         if (!videoFile().exists() && !wallFile().exists()) {
-            toast("Belum ada wallpaper");
+            toast(t("No wallpaper yet", "Belum ada wallpaper"));
             return;
         }
-        Dlg.show(this, "Wallpaper", "Hapus wallpaper", "Wallpaper gambar atau video akan dihapus dan tampilan kembali ke default.",
-                "Batal", "Hapus", () -> {
+        Dlg.show(this, t("Wallpaper", "Wallpaper"), t("Remove wallpaper", "Hapus wallpaper"), t("The image or video wallpaper will be removed and the look returns to default.", "Wallpaper gambar atau video akan dihapus dan tampilan kembali ke default."),
+                t("Cancel", "Batal"), t("Remove", "Hapus"), () -> {
                     videoFile().delete();
                     wallFile().delete();
                     applyWallpaper();
@@ -646,9 +677,9 @@ public class GameSpaceActivity extends XzActivity {
                 r.release();
                 long ms = ds == null ? 0 : Long.parseLong(ds);
                 if (ms <= 0) {
-                    err = "Video tidak bisa dibaca";
+                    err = t("Video cannot be read", "Video tidak bisa dibaca");
                 } else if (ms > MAX_VIDEO_MS) {
-                    err = "Video maksimal 30 detik (video ini " + Math.round(ms / 1000f) + " detik)";
+                    err = t("Video is limited to 30 seconds (this one is " + Math.round(ms / 1000f) + " s)", "Video maksimal 30 detik (video ini " + Math.round(ms / 1000f) + " detik)");
                 } else {
                     File tmp = new File(getFilesDir(), VIDEO_FILE + ".tmp");
                     InputStream in = getContentResolver().openInputStream(uri);
@@ -659,7 +690,7 @@ public class GameSpaceActivity extends XzActivity {
                     while (in != null && (n = in.read(buf)) > 0) {
                         total += n;
                         if (total > 200L * 1024 * 1024) {
-                            err = "Ukuran video terlalu besar (maks 200 MB)";
+                            err = t("Video is too large (max 200 MB)", "Ukuran video terlalu besar (maks 200 MB)");
                             break;
                         }
                         out.write(buf, 0, n);
@@ -668,13 +699,13 @@ public class GameSpaceActivity extends XzActivity {
                     if (in != null) in.close();
                     if (err == null) {
                         videoFile().delete();
-                        if (!tmp.renameTo(videoFile())) err = "Gagal menyimpan video";
+                        if (!tmp.renameTo(videoFile())) err = t("Failed to save video", "Gagal menyimpan video");
                         else wallFile().delete();
                     }
                     if (err != null) tmp.delete();
                 }
             } catch (Throwable t) {
-                err = "Gagal memuat video";
+                err = t("Failed to load video", "Gagal memuat video");
             }
             final String e = err;
             handler.post(() -> {
@@ -703,7 +734,7 @@ public class GameSpaceActivity extends XzActivity {
             }
             startActivityForResult(i, REQ_WALL);
         } catch (RuntimeException e) {
-            toast("Tidak bisa membuka galeri");
+            toast(t("Cannot open gallery", "Tidak bisa membuka galeri"));
         }
     }
 

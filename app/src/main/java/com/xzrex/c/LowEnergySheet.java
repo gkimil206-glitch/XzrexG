@@ -36,6 +36,11 @@ final class LowEnergySheet {
         return t;
     }
 
+    private static String t(Activity a, String en, String id) {
+        boolean ind = "id".equals(a.getSharedPreferences("xzrex_cfg", android.content.Context.MODE_PRIVATE).getString("lang", "id"));
+        return ind ? id : en;
+    }
+
     static void show(final Activity a, final int need) {
         final int acc = PageHeader.accent(a) | 0xFF000000;
         final Dialog d = new Dialog(a);
@@ -60,36 +65,36 @@ final class LowEnergySheet {
         ib.addView(new Glyph(a, Glyph.BOLT, acc), new FrameLayout.LayoutParams(Ui.dp(44), Ui.dp(44), Gravity.CENTER));
         c.addView(ib, Ui.lpm(Ui.dp(88), Ui.dp(88), 0, 0, 0, 0, 18));
 
-        c.addView(Ui.text(a, "Low Energy", 28, 0xFFFFFFFF, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 0, 0, 14));
-        TextView msg = Ui.text(a, "You need at least " + need + " Energy to open Space. Watch an ad to get "
-                + AD_REWARD + " Energy instantly!", 16, 0xFFE6DADA, false);
+        c.addView(Ui.text(a, t(a, "Low Energy", "Energi Rendah"), 28, 0xFFFFFFFF, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 0, 0, 14));
+        TextView msg = Ui.text(a, t(a, "You need at least " + need + " Energy to open Space. Watch an ad to get ", "Butuh minimal " + need + " Energi untuk membuka Space. Tonton iklan untuk dapat ")
+                + AD_REWARD + t(a, " Energy instantly!", " Energi langsung!"), 16, 0xFFE6DADA, false);
         msg.setGravity(Gravity.CENTER);
         c.addView(msg, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, 0, 22));
 
-        TextView watch = button(a, "Watch Ad (+" + AD_REWARD + " Energy)", acc, XzTheme.c(0xFF2A0705));
+        TextView watch = button(a, t(a, "Watch Ad (+", "Tonton Iklan (+") + AD_REWARD + t(a, " Energy)", " Energi)"), acc, 0xFFFFFFFF);
         watch.setOnClickListener(v -> {
             d.dismiss();
             Ads.showRewarded(a, () -> {
                 GameStore.addEnergy(AD_REWARD);
-                Notice.show(a, "+" + AD_REWARD + " Energy");
+                Notice.show(a, "+" + AD_REWARD + t(a, " Energy", " Energi"));
             });
         });
         c.addView(watch, Ui.lp(Ui.MATCH, Ui.dp(56)));
-        TextView note = Ui.text(a, "Only if the ad is shown", 13, 0xFFB3A7A2, false);
+        TextView note = Ui.text(a, t(a, "Only if the ad is shown", "Hanya jika iklan tampil"), 13, 0xFFB3A7A2, false);
         c.addView(note, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 12, 0, 12));
 
-        TextView buy = button(a, "Buy Premium (Optional)", (acc & 0xFFFFFF) | 0x33000000, acc);
+        TextView buy = button(a, t(a, "Buy Premium (Optional)", "Beli Premium (Opsional)"), (acc & 0xFFFFFF) | 0x33000000, acc);
         buy.setOnClickListener(v -> {
             d.dismiss();
             try {
                 a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Fb.contactUrl(a))));
             } catch (RuntimeException e) {
-                Notice.show(a, "Tidak bisa membuka katalog");
+                Notice.show(a, t(a, "Cannot open the catalog", "Tidak bisa membuka katalog"));
             }
         });
         c.addView(buy, Ui.lpm(Ui.MATCH, Ui.dp(56), 0, 0, 0, 0, 10));
 
-        TextView later = button(a, "Maybe Later", XzTheme.c(0xFF1F1A19), 0xFFE6DADA);
+        TextView later = button(a, t(a, "Maybe Later", "Nanti Saja"), XzTheme.c(0xFF1F1A19), 0xFFE6DADA);
         later.setOnClickListener(v -> d.dismiss());
         c.addView(later, Ui.lp(Ui.MATCH, Ui.dp(56)));
 
@@ -109,8 +114,8 @@ final class LowEnergySheet {
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            w.setGravity(Gravity.BOTTOM);
+            w.setLayout(Math.min(a.getResources().getDisplayMetrics().widthPixels, Ui.dp(520)), ViewGroup.LayoutParams.MATCH_PARENT);
+            w.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             w.setWindowAnimations(0);
         }
         d.show();
