@@ -186,7 +186,6 @@ public class MainActivity extends XzActivity {
         @Override
         public void run() {
             Sh.pullBinder();
-            askShizuku();
             if (levelTv != null) {
                 updateRunning();
                 updateLevel();
