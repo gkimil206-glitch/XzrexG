@@ -301,7 +301,7 @@ public class GameSpaceActivity extends XzActivity {
     private void showSettings() {
         if (GameStore.games.isEmpty()) return;
         final Game cg = GameStore.games.get(idx);
-        if (!Sh.ready2()) {
+        if (false && !Sh.ready2()) {
             ActivationCenter.show(this);
             return;
         }

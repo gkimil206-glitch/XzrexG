@@ -12,6 +12,17 @@ import android.widget.ImageView;
 
 /** Latar kartu: ikon game memenuhi kartu (blur halus di Android 12+), diberi warna game dan gradien gelap XML. */
 final class BlurBg extends FrameLayout {
+    @Override
+    protected void onMeasure(int w, int h) {
+        int mw = MeasureSpec.getMode(w) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(w) : 0;
+        int mh = MeasureSpec.getMode(h) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(h) : 0;
+        if (mw == 0 || mh == 0) {
+            setMeasuredDimension(mw, mh);
+            return;
+        }
+        super.onMeasure(w, h);
+    }
+
     BlurBg(Context c, Drawable icon, int fallback) {
         this(c, icon, fallback, true);
     }
