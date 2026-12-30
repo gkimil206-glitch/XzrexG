@@ -1407,8 +1407,7 @@ final class FloatHud {
                     } else if (act == android.view.MotionEvent.ACTION_UP) {
                         boolean held = android.os.SystemClock.uptimeMillis() - downAt > 350;
                         if (running != null) {
-                            if (held) running.stop();
-                            else running.extend();
+                            running.stop();
                         }
                     }
                     return true;
