@@ -19,7 +19,7 @@
         android:layout_marginTop="0dp"
         android:scaleType="fitXY"
         android:src="@drawable/gp_p1_frame_line"
-        android:tint="#E0272B" />
+        android:tint="#9BD49F" />
     <ImageView
         android:id="@+id/p1_bl0"
         android:layout_width="30.5dp"
@@ -251,7 +251,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Macro"
+            android:text="Edit&#10;keymap"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -304,7 +304,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Settings"
+            android:text="Pengaturan&#10;umum"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -463,7 +463,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Sensitivity&#10;Settings"
+            android:text="Pengaturan&#10;Sensitivity"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -516,7 +516,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Screenshot"
+            android:text="Skala&#10;Resolusi"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -569,7 +569,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Lock&#10;Orientation"
+            android:text="Kunci&#10;Orientasi"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -622,7 +622,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Show&#10;Coordinates"
+            android:text="Tampilkan&#10;Koordinat"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -675,7 +675,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Show&#10;Touches"
+            android:text="Tampilkan&#10;Sentuhan"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -728,7 +728,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Clean&#10;RAM"
+            android:text="Pembersih&#10;Ram"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -781,7 +781,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Voice&#10;Changer"
+            android:text="Kembali ke&#10;Aplikasi"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -834,7 +834,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Stop&#10;App"
+            android:text="Matikan&#10;Aplikasi"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -866,7 +866,7 @@
             android:layout_marginTop="10dp"
             android:scaleType="fitXY"
             android:src="@drawable/gp_p1_diamond"
-        android:tint="#E0272B" />
+        android:tint="#9BD49F" />
     </FrameLayout>
     <FrameLayout
         android:id="@+id/p1_sl1"
@@ -896,7 +896,7 @@
             android:layout_marginTop="10dp"
             android:scaleType="fitXY"
             android:src="@drawable/gp_p1_diamond"
-        android:tint="#E0272B" />
+        android:tint="#9BD49F" />
     </FrameLayout>
     <ImageView
         android:layout_width="28dp"
