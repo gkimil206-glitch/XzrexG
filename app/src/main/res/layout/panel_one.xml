@@ -19,7 +19,7 @@
         android:layout_marginTop="0dp"
         android:scaleType="fitXY"
         android:src="@drawable/gp_p1_frame_line"
-        android:tint="#9BD49F" />
+        android:tint="#E0272B" />
     <ImageView
         android:id="@+id/p1_bl0"
         android:layout_width="30.5dp"
@@ -866,7 +866,7 @@
             android:layout_marginTop="10dp"
             android:scaleType="fitXY"
             android:src="@drawable/gp_p1_diamond"
-        android:tint="#9BD49F" />
+        android:tint="#E0272B" />
     </FrameLayout>
     <FrameLayout
         android:id="@+id/p1_sl1"
@@ -896,7 +896,7 @@
             android:layout_marginTop="10dp"
             android:scaleType="fitXY"
             android:src="@drawable/gp_p1_diamond"
-        android:tint="#9BD49F" />
+        android:tint="#E0272B" />
     </FrameLayout>
     <ImageView
         android:layout_width="28dp"
