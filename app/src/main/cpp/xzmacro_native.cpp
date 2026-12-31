@@ -49,7 +49,7 @@ Java_com_xzrex_c_MesinMakroAsli_dapatkanJumlahTitikSentuh(
 }
 
 /**
- * Mengoptimalkan jalur sentuhan banyak titik dan mengembalikan larik koordinat presisi.
+ * Mengoptimalkan jalur sentuhan banyak titik simultan/multi-touch dan mengembalikan larik koordinat presisi.
  */
 extern "C" JNIEXPORT jfloatArray JNICALL
 Java_com_xzrex_c_MesinMakroAsli_kalkulasiJalurPresisiTinggi(
@@ -61,7 +61,6 @@ Java_com_xzrex_c_MesinMakroAsli_kalkulasiJalurPresisiTinggi(
         return lingkunganJni->NewFloatArray(0);
     }
 
-    // Setiap titik menghasilkan 4 elemen: SumbuX, SumbuY, WaktuMulaiMilidetik, DurasiMilidetik
     std::vector<float> hasilKalkulasi;
     hasilKalkulasi.reserve(jumlahTitik * 4);
 
