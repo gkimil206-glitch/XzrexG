@@ -26,6 +26,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.VideoView;
 
@@ -38,26 +39,25 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Space Aurora Hub: Antarmuka Game Space sesuai tata letak Space Aurora.
- * Menggunakan ImageView resmi (tanpa teks simbol/emoji), dan warna aksen tema dinamis (XzTheme / PageHeader.accent).
+ * Xzrex Space: daftar game di kiri, info game dan tombol MULAI di kanan bawah, status di atas,
+ * dengan wallpaper latar yang bisa diganti (tersimpan permanen di penyimpanan aplikasi).
  */
 public class GameSpaceActivity extends XzActivity {
-    private static final int REQ_LAUNCH = 1, REQ_PHOTO = 77, REQ_VIDEO = 78;
+    private static final int REQ_LAUNCH = 1, REQ_WALL = 77;
     private static final String WALL_FILE = "gs_bg.jpg";
-    private static final String VIDEO_FILE = "gs_bg.mp4";
-    private static final long MAX_VIDEO_MS = 30500L;
-
-    private static final int CARD_BG = 0xF2141519;
-    private static final int CARD_STROKE = 0x26FFFFFF;
-    private static final int TEXT_MUTED = 0xFF9A9CA3;
+    // palet Activation Center: kartu gelap hangat, garis tipis, tombol merah datar
+    private static final int C_CARD = XzTheme.c(0xE61C1716), C_STROKE = XzTheme.c(0xFF2A2220), C_BTN = XzTheme.c(0xFF2A2423), C_TXT = 0xFFE6DADA,
+            C_MUT = 0xFF9A908C, RED_BTN = XzTheme.c(0xFFDC2626), ON_RED = XzTheme.c(0xFF2A0705);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private FrameLayout root, ui;
     private ImageView bgImage;
     private VideoView bgVideo;
     private android.media.MediaPlayer vp;
+    private static final long MAX_VIDEO_MS = 30500L;
+    private static final String VIDEO_FILE = "gs_bg.mp4";
     private View dim, embers;
-    private TextView battTv, clockTv, nameTv, gameTitleBig;
+    private TextView battTv, clockTv, tempTv, nameTv;
     private BatteryBar battBar;
     private SharedPreferences sp;
     private int idx, screenW, screenH;
@@ -69,6 +69,8 @@ public class GameSpaceActivity extends XzActivity {
             int lvl = Ui.battLevel(GameSpaceActivity.this);
             battTv.setText(lvl + "%");
             battBar.setLevel(lvl);
+            float t = Ui.battTemp(GameSpaceActivity.this);
+            tempTv.setText(t > 0 ? Math.round(t) + "\u00b0" : "--");
             clockTv.setText(new SimpleDateFormat("HH:mm", Locale.US).format(new Date()));
             handler.postDelayed(this, 1000);
         }
@@ -76,22 +78,6 @@ public class GameSpaceActivity extends XzActivity {
 
     private int dp(float v) {
         return Ui.dp(v);
-    }
-
-    private int accent() {
-        return PageHeader.accent(this) | 0xFF000000;
-    }
-
-    private GradientDrawable round(int fill, float r, int stroke, float sw) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadius(dp(r));
-        if (sw > 0) g.setStroke(Math.max(1, dp(sw)), stroke);
-        return g;
-    }
-
-    private TextView text(String t, float sp, int color, boolean bold) {
-        return Ui.text(this, t, sp, color, bold);
     }
 
     @Override
@@ -106,7 +92,6 @@ public class GameSpaceActivity extends XzActivity {
         sp = getSharedPreferences("xzrex_cfg", MODE_PRIVATE);
         sp.edit().putBoolean("floating", true).apply();
         idx = Math.max(0, Math.min(getIntent().getIntExtra("idx", 0), GameStore.games.size() - 1));
-
         DisplayMetrics dm = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(dm);
         screenW = Math.max(dm.widthPixels, dm.heightPixels);
@@ -114,26 +99,20 @@ public class GameSpaceActivity extends XzActivity {
 
         root = new FrameLayout(this);
         root.setBackgroundResource(R.drawable.bg_space);
-
         embers = new Embers(this, R.drawable.ember);
         root.addView(embers, new FrameLayout.LayoutParams(-1, -1));
-
         bgImage = new ImageView(this);
         bgImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
         root.addView(bgImage, new FrameLayout.LayoutParams(-1, -1));
-
         bgVideo = new VideoView(this);
         bgVideo.setVisibility(View.GONE);
         root.addView(bgVideo, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
-
         dim = new View(this);
         root.addView(dim, new FrameLayout.LayoutParams(-1, -1));
-
         View scrimB = new View(this);
-        GradientDrawable gb = new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xDD000000, 0x00000000});
+        GradientDrawable gb = new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xCC000000, 0x00000000});
         scrimB.setBackground(gb);
-        root.addView(scrimB, new FrameLayout.LayoutParams(-1, (int) (screenH * 0.65f), Gravity.BOTTOM));
-
+        root.addView(scrimB, new FrameLayout.LayoutParams(-1, (int) (screenH * 0.55f), Gravity.BOTTOM));
         ui = new FrameLayout(this);
         root.addView(ui, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -141,419 +120,268 @@ public class GameSpaceActivity extends XzActivity {
         buildUi();
         applyWallpaper();
         applyDim();
-
         root.setOnApplyWindowInsetsListener((v, ins) -> {
             int[] sf = Ui.safe(ins);
             ui.setPadding(sf[0] + dp(16), sf[1] + dp(10), sf[2] + dp(16), sf[3] + dp(12));
             return ins;
         });
         root.requestApplyInsets();
+        playIntro();
+    }
+
+    /** Animasi pembuka Xzrex: taruh video di res/raw/xz_opening.mp4. Tap untuk melewati. */
+    private void playIntro() {
+        final int id = getResources().getIdentifier("xz_opening", "raw", getPackageName());
+        if (id == 0) return;
+        final FrameLayout layer = new FrameLayout(this);
+        layer.setBackgroundColor(0xFF000000);
+        layer.setClickable(true);
+        final VideoView vv = new VideoView(this);
+        layer.addView(vv, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        root.addView(layer, new FrameLayout.LayoutParams(-1, -1));
+        final Runnable done = () -> {
+            try {
+                vv.stopPlayback();
+            } catch (Throwable ignored) {
+            }
+            root.removeView(layer);
+        };
+        vv.setOnCompletionListener(mp -> done.run());
+        vv.setOnErrorListener((mp, what, extra) -> {
+            done.run();
+            return true;
+        });
+        layer.setOnClickListener(v -> done.run());
+        vv.setVideoURI(Uri.parse("android.resource://" + getPackageName() + "/" + id));
+        vv.start();
+    }
+
+    private int accent() {
+        return PageHeader.accent(this) | 0xFF000000;
+    }
+
+    private int onAccent(int c) {
+        double l = (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255.0;
+        return l > 0.30 ? 0xFF1A0705 : 0xFFFFFFFF;
+    }
+
+    private TextView text(String t, float sp, int color, boolean bold) {
+        return Ui.text(this, t, sp, color, bold);
+    }
+
+    private GradientDrawable round(int fill, float r, int stroke, float sw) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(r));
+        if (sw > 0) g.setStroke(Math.max(1, dp(sw)), stroke);
+        return g;
     }
 
     private final ArrayList<FrameLayout> tiles = new ArrayList<>();
+    private android.widget.HorizontalScrollView strip;
+    private TextView heroSub, chipTime, chipVer;
 
     private void buildUi() {
-        ui.removeAllViews();
-
-        // 1. Header Atas: SPACE AURORA [Jam] [Baterai] [EXIT]
+        // ===== bar atas: tab Game / Game Settings di kiri, status di kanan =====
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView title = text("SPACE AURORA", 17, 0xFFFFFFFF, true);
-        top.addView(title);
-
-        clockTv = text("00:00", 15, 0xCCFFFFFF, false);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
-        clp.leftMargin = dp(14);
-        top.addView(clockTv, clp);
-
+        TextView tabGame = text("Game Space", 24, 0xFFFFFFFF, true);
+        top.addView(tabGame);
+        top.addView(new View(this), Ui.lp(0, 1, 1));
+        clockTv = text("00:00", 20, 0xFFFFFFFF, false);
+        top.addView(clockTv);
         battBar = new BatteryBar(this);
-        LinearLayout.LayoutParams bbp = new LinearLayout.LayoutParams(dp(22), dp(11));
-        bbp.leftMargin = dp(12);
-        top.addView(battBar, bbp);
-
-        battTv = text("100%", 13, 0xCCFFFFFF, true);
-        LinearLayout.LayoutParams btp = new LinearLayout.LayoutParams(-2, -2);
-        btp.leftMargin = dp(5);
-        top.addView(battTv, btp);
-
-        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-
-        TextView exitBtn = text("EXIT", 13, 0xFFFFFFFF, true);
-        exitBtn.setGravity(Gravity.CENTER);
-        exitBtn.setPadding(dp(16), dp(6), dp(16), dp(6));
-        exitBtn.setBackground(round(0x44222B25, 14, CARD_STROKE, 1f));
-        exitBtn.setOnClickListener(v -> finish());
-        top.addView(exitBtn);
-
+        top.addView(battBar, Ui.lpm(dp(26), dp(12), 0, 18, 0, 0, 0));
+        battTv = text("100%", 15, C_TXT, true);
+        top.addView(battTv, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 6, 0, 0, 0));
+        tempTv = text("--", 15, C_TXT, true);
+        top.addView(tempTv, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 14, 0, 0, 0));
+        top.addView(iconBtn(R.drawable.ic_close, v -> finish()), Ui.lpm(dp(40), dp(40), 0, 16, 0, 0, 0));
         ui.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
-        // 2. Kiri Tengah: Mini Launcher Card Game Aktif
-        LinearLayout leftBox = new LinearLayout(this);
-        leftBox.setOrientation(LinearLayout.HORIZONTAL);
-        leftBox.setGravity(Gravity.CENTER_VERTICAL);
-        leftBox.setPadding(dp(12), dp(8), dp(16), dp(8));
-        leftBox.setBackground(round(0xBB141519, 18, CARD_STROKE, 1f));
-
-        FrameLayout iconFrame = new FrameLayout(this);
+        // ===== deret ikon game (yang dipilih membesar) + nama =====
+        LinearLayout stripBox = new LinearLayout(this);
+        stripBox.setOrientation(LinearLayout.VERTICAL);
+        strip = new android.widget.HorizontalScrollView(this);
+        strip.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.BOTTOM);
         tiles.clear();
         for (int k = 0; k < GameStore.games.size(); k++) {
             final int kk = k;
             FrameLayout t = new FrameLayout(this);
-            t.setOnClickListener(v -> select((kk + 1) % GameStore.games.size()));
+            t.setOnClickListener(v -> {
+                if (kk == idx) play();
+                else select(kk);
+            });
             tiles.add(t);
-            if (k == idx) {
-                iconFrame.addView(t, new FrameLayout.LayoutParams(dp(44), dp(44)));
-            }
+            row.addView(t, Ui.lpm(dp(64), dp(64), 0, k == 0 ? 0 : 12, 0, 0, 0));
         }
-        leftBox.addView(iconFrame, new LinearLayout.LayoutParams(dp(44), dp(44)));
-
-        nameTv = text("", 15, 0xFFFFFFFF, true);
+        strip.addView(row);
+        stripBox.addView(strip, Ui.lp(Ui.MATCH, Ui.WRAP));
+        nameTv = text("", 20, 0xFFE6E6E6, false);
         nameTv.setSingleLine(true);
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.leftMargin = dp(12);
-        leftBox.addView(nameTv, nlp);
+        stripBox.addView(nameTv, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 4, 10, 0, 0));
+        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        sl.topMargin = dp(64);
+        ui.addView(stripBox, sl);
 
-        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL);
-        llp.leftMargin = dp(4);
-        ui.addView(leftBox, llp);
+        // ===== hero kiri bawah =====
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        TextView tag = text("Game", 12, 0xFFFFFFFF, true);
+        tag.setPadding(dp(8), dp(3), dp(8), dp(3));
+        tag.setBackground(round(0x00000000, 3, 0xFFFFFFFF, 1f));
+        hero.addView(tag, Ui.lp(Ui.WRAP, Ui.WRAP));
+        TextView big = text("Continue where you left off", 32, 0xFFFFFFFF, false);
+        big.setShadowLayer(10, 0, 2, 0xAA000000);
+        hero.addView(big, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 10, 0, 0));
+        heroSub = text("", 15, 0xCCFFFFFF, false);
+        hero.addView(heroSub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 2, 6, 0, 0));
+        LinearLayout btns = new LinearLayout(this);
+        TextView play = text("Play Game", 18, 0xFFFFFFFF, true);
+        play.setGravity(Gravity.CENTER);
+        play.setBackground(round(accent(), 28, 0, 0));
+        play.setOnClickListener(v -> play());
+        btns.addView(play, new LinearLayout.LayoutParams(dp(190), dp(52)));
+        TextView gs = text("Game Settings", 18, 0xFFFFFFFF, true);
+        gs.setGravity(Gravity.CENTER);
+        gs.setBackground(round(0x66202020, 28, 0x55FFFFFF, 1.5f));
+        gs.setOnClickListener(v -> showSettings());
+        btns.addView(gs, Ui.lpm(dp(190), dp(52), 0, 12, 0, 0, 0));
+        hero.addView(btns, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 18, 0, 0));
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+        hl.bottomMargin = dp(8);
+        ui.addView(hero, hl);
 
-        // 3. Kanan Bawah: Nama Game, Tombol Start Game (Warna Tema), & 3 Tombol Gambar [Add] [Wallpaper] [Settings]
-        LinearLayout rightBottom = new LinearLayout(this);
-        rightBottom.setOrientation(LinearLayout.VERTICAL);
-        rightBottom.setGravity(Gravity.END);
-
-        gameTitleBig = text("Free Fire", 24, 0xFFFFFFFF, true);
-        rightBottom.addView(gameTitleBig);
-
-        TextView startBtn = text("Start Game", 16, 0xFFFFFFFF, true);
-        startBtn.setGravity(Gravity.CENTER);
-        startBtn.setPadding(dp(28), dp(12), dp(28), dp(12));
-        startBtn.setBackground(round(accent(), 16, 0, 0));
-        startBtn.setOnClickListener(v -> play());
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
-        slp.topMargin = dp(10);
-        rightBottom.addView(startBtn, slp);
-
-        // Deret 3 tombol aksi gambar resmi: ic_plus, ic_wallpaper, ic_settings
-        LinearLayout actions = new LinearLayout(this);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-
-        View addGameBtn = imageBtn(R.drawable.ic_plus, v -> showAddAppsDialog());
-        actions.addView(addGameBtn);
-
-        View bgBtn = imageBtn(R.drawable.ic_wallpaper, v -> showCustomBackgroundDialog());
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(40), dp(40));
-        blp.leftMargin = dp(8);
-        actions.addView(bgBtn, blp);
-
-        View setBtn = imageBtn(R.drawable.ic_settings, v -> showAdvancedSettingsDialog());
-        LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(dp(40), dp(40));
-        stlp.leftMargin = dp(8);
-        actions.addView(setBtn, stlp);
-
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-2, -2);
-        alp.topMargin = dp(12);
-        rightBottom.addView(actions, alp);
-
-        FrameLayout.LayoutParams rbp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
-        rbp.bottomMargin = dp(8);
-        ui.addView(rightBottom, rbp);
+        // ===== kanan bawah: baris 1 = versi + waktu main, baris 2 = ikon Galeri + Settings =====
+        LinearLayout side = new LinearLayout(this);
+        side.setOrientation(LinearLayout.VERTICAL);
+        side.setGravity(Gravity.END);
+        LinearLayout chips = new LinearLayout(this);
+        chipTime = text("", 15, 0xFFFFFFFF, true);
+        chipTime.setPadding(dp(14), dp(8), dp(14), dp(8));
+        chipTime.setBackground(round(0x99000000, 12, 0, 0));
+        chipVer = text("", 15, 0xFFFFFFFF, true);
+        chipVer.setPadding(dp(14), dp(8), dp(14), dp(8));
+        chipVer.setBackground(round(0x99000000, 12, 0, 0));
+        chips.addView(chipVer);
+        chips.addView(chipTime, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 10, 0, 0, 0));
+        side.addView(chips);
+        LinearLayout feats = new LinearLayout(this);
+        feats.setGravity(Gravity.CENTER_VERTICAL);
+        View galeri = chipBtn(R.drawable.ic_wallpaper, "Galeri", v -> pickWallpaper());
+        galeri.setOnLongClickListener(v -> {
+            confirmRemoveWall();
+            return true;
+        });
+        feats.addView(galeri, Ui.lp(dp(48), dp(40)));
+        feats.addView(chipBtn(R.drawable.ic_settings, "Settings", v -> showSpaceSettings()), Ui.lpm(dp(48), dp(40), 0, 10, 0, 0, 0));
+        side.addView(feats, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 10, 0, 0));
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+        cl.bottomMargin = dp(14);
+        ui.addView(side, cl);
 
         select(idx);
     }
 
-    private View imageBtn(int drawableRes, View.OnClickListener l) {
-        FrameLayout f = new FrameLayout(this);
-        f.setBackground(round(0xBB1E1F24, 14, CARD_STROKE, 1f));
-        ImageView iv = new ImageView(this);
-        iv.setImageResource(drawableRes);
-        iv.setColorFilter(0xFFFFFFFF);
-        f.addView(iv, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
-        f.setOnClickListener(l);
-        f.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
-        return f;
-    }
-
-    private void select(int i) {
-        if (GameStore.games.isEmpty()) return;
-        idx = Math.max(0, Math.min(i, GameStore.games.size() - 1));
-        Game g = GameStore.games.get(idx);
-
-        if (idx < tiles.size()) {
-            FrameLayout t = tiles.get(idx);
-            t.removeAllViews();
-            t.addView(Ui.iconPx(this, g, dp(44)), new FrameLayout.LayoutParams(-1, -1));
-        }
-
-        nameTv.setText(g.name);
-        gameTitleBig.setText(g.name);
-    }
-
+    /** Main game terpilih. Grafik (ANGLE) sudah diterapkan saat dipilih di Game Settings, jadi tidak ada perubahan layar di sini. */
     private void play() {
         if (GameStore.lacks(180)) {
-            toast("Game Space membutuhkan izin");
+            LowEnergySheet.show(this, 180);
             return;
         }
-        if (idx < 0 || idx >= GameStore.games.size()) return;
-        Game g = GameStore.games.get(idx);
-        Intent intent = getPackageManager().getLaunchIntentForPackage(g.pkg);
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivityForResult(intent, REQ_LAUNCH);
-        } else {
-            toast("Gagal meluncurkan " + g.name);
-        }
+        doLaunch();
     }
 
-    // ================= Dialog 1: CUSTOM BACKGROUNDS =================
-    private void showCustomBackgroundDialog() {
+    private void doLaunch() {
+        startActivityForResult(LaunchActivity.intent(this, idx, false, 180), REQ_LAUNCH);
+    }
+
+    private void showSettings() {
+        if (GameStore.games.isEmpty()) return;
+        final Game cg = GameStore.games.get(idx);
+        if (!Sh.ready2()) {
+            ActivationCenter.show(this);
+            return;
+        }
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setGravity(Gravity.CENTER_HORIZONTAL);
-        c.setBackground(round(CARD_BG, 24, (accent() & 0xFFFFFF) | 0x40000000, 1.5f));
-        c.setPadding(dp(24), dp(20), dp(24), dp(20));
-
-        TextView resInfo = text("Recommended Image resolution\n2433x1080 20:9", 12, TEXT_MUTED, false);
-        resInfo.setGravity(Gravity.CENTER);
-        c.addView(resInfo);
-
-        // Saklar Save Permanently
-        LinearLayout permRow = new LinearLayout(this);
-        permRow.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout permText = new LinearLayout(this);
-        permText.setOrientation(LinearLayout.VERTICAL);
-        permText.addView(text("Save Permanently", 14, 0xFFFFFFFF, true));
-        permText.addView(text("Keep background after app reinstall", 11, TEXT_MUTED, false));
-        permRow.addView(permText, new LinearLayout.LayoutParams(0, -2, 1f));
-
-        final PillSwitch ps = new PillSwitch(this);
-        ps.setOn(sp.getBoolean("gs_perm_wall", true));
-        ps.setOnClickListener(v -> {
-            boolean cur = !sp.getBoolean("gs_perm_wall", true);
-            sp.edit().putBoolean("gs_perm_wall", cur).apply();
-            ps.setOn(cur);
-        });
-        permRow.addView(ps, new LinearLayout.LayoutParams(dp(42), dp(24)));
-        LinearLayout.LayoutParams prp = new LinearLayout.LayoutParams(-1, -2);
-        prp.topMargin = dp(14);
-        c.addView(permRow, prp);
-
-        // Tombol Choose Photo
-        TextView btnPhoto = dialogBtn("Choose Photo", accent(), 0xFFFFFFFF);
-        btnPhoto.setOnClickListener(v -> {
-            d.dismiss();
-            pickMedia("image/*", REQ_PHOTO);
-        });
-        LinearLayout.LayoutParams bpp = new LinearLayout.LayoutParams(-1, dp(44));
-        bpp.topMargin = dp(14);
-        c.addView(btnPhoto, bpp);
-
-        // Tombol Choose Video
-        TextView btnVideo = dialogBtn("Choose Video", accent(), 0xFFFFFFFF);
-        btnVideo.setOnClickListener(v -> {
-            d.dismiss();
-            pickMedia("video/*", REQ_VIDEO);
-        });
-        LinearLayout.LayoutParams bvp = new LinearLayout.LayoutParams(-1, dp(44));
-        bvp.topMargin = dp(10);
-        c.addView(btnVideo, bvp);
-
-        // Tombol Reset Default
-        TextView btnReset = dialogBtn("Reset Default", 0xFF2B2D33, 0xFFE0E0E0);
-        btnReset.setOnClickListener(v -> {
-            d.dismiss();
-            confirmRemoveWall();
-        });
-        LinearLayout.LayoutParams brp = new LinearLayout.LayoutParams(-1, dp(44));
-        brp.topMargin = dp(10);
-        c.addView(btnReset, brp);
-
-        TextView cancelText = text("Tap anywhere to cancel", 11, TEXT_MUTED, false);
-        LinearLayout.LayoutParams ctp = new LinearLayout.LayoutParams(-2, -2);
-        ctp.topMargin = dp(14);
-        c.addView(cancelText, ctp);
-
+        c.setBackground(round(0xF21C1716, 22, C_STROKE, 1.5f));
+        c.setPadding(dp(22), dp(20), dp(22), dp(18));
+        c.addView(text("Game Settings", 22, 0xFFFFFFFF, true));
+        c.addView(text(cg.name, 14, C_MUT, false));
+        c.addView(text("Game Grafik", 16, C_TXT, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 14, 0, 2));
+        c.addView(text("Tekstur lewat ANGLE: geser ke kiri supaya makin burik. Tidak mengubah resolusi maupun DPI.", 13, C_MUT, false));
+        int sup = GameGfx.angleSupport(this);
+        c.addView(text("Dukungan ANGLE: " + GameGfx.angleLabel(this), 13, sup == 2 ? 0xFF4CD964 : sup == 1 ? 0xFFE0A21B : XzTheme.c(0xFFE8281C), true),
+                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 4, 0, 0));
+        LinearLayout sRow = new LinearLayout(this);
+        sRow.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView val = text(GameGfx.TEX_NAMES[GameGfx.texIndex(this, cg)], 20, accent(), true);
+        val.setGravity(Gravity.END);
+        final StepBar sb = new StepBar(this, GameGfx.TEX_NAMES.length, GameGfx.texIndex(this, cg), accent());
+        final TextView info = text("", 13, C_MUT, false);
+        final Runnable upd = () -> {
+            int cur = GameGfx.texIndex(this, cg);
+            sb.setStep(cur);
+            val.setText(GameGfx.TEX_NAMES[cur]);
+            info.setText(cur >= GameGfx.TEX_OFF ? "Normal: tekstur asli, ANGLE dimatikan untuk game ini."
+                    : "ANGLE aktif. Game ini ditutup paksa saat tingkat diubah, lalu terbaca saat dibuka lagi.");
+        };
+        upd.run();
+        sb.setListener(i -> GameGfx.setTexture(this, cg, i, ok -> {
+            if (!ok) android.widget.Toast.makeText(this, "Gagal menerapkan (cek Shizuku/ADB/Root)", android.widget.Toast.LENGTH_SHORT).show();
+            upd.run();
+        }));
+        sRow.addView(sb, Ui.lp(0, Ui.WRAP, 1));
+        sRow.addView(val, new LinearLayout.LayoutParams(dp(110), -2));
+        c.addView(sRow, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 10, 0, 0));
+        c.addView(info, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 4, 0, 0));
+        LinearLayout act = new LinearLayout(this);
+        TextView reset = text("Reset grafik", 15, 0xFFFFFFFF, true);
+        reset.setGravity(Gravity.CENTER);
+        reset.setBackground(round(C_BTN, 22, 0, 0));
+        reset.setOnClickListener(v -> GameGfx.setTexture(this, cg, GameGfx.TEX_OFF, ok -> {
+            android.widget.Toast.makeText(this, ok ? "Grafik dikembalikan ke Normal" : "Gagal mengembalikan (cek Shizuku/ADB/Root)", android.widget.Toast.LENGTH_SHORT).show();
+            upd.run();
+        }));
+        TextView all = text("Semua game", 15, 0xFFFFFFFF, true);
+        all.setGravity(Gravity.CENTER);
+        all.setBackground(round(C_BTN, 22, 0, 0));
+        all.setOnClickListener(v -> GameGfx.setTextureAll(this, sb.getStep(), ok -> android.widget.Toast.makeText(this,
+                ok ? "Diterapkan ke semua game: " + GameGfx.TEX_NAMES[sb.getStep()] : "Gagal menerapkan (cek Shizuku/ADB/Root)",
+                android.widget.Toast.LENGTH_SHORT).show()));
+        TextView close = text("Tutup", 15, 0xFFFFFFFF, true);
+        close.setGravity(Gravity.CENTER);
+        close.setBackground(round(accent(), 22, 0, 0));
+        close.setOnClickListener(v -> d.dismiss());
+        act.addView(reset, Ui.lpm(0, dp(44), 1, 0, 0, 6, 0));
+        act.addView(all, Ui.lpm(0, dp(44), 1, 3, 0, 3, 0));
+        act.addView(close, Ui.lpm(0, dp(44), 1, 6, 0, 0, 0));
+        c.addView(act, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 16, 0, 0));
         d.setContentView(c);
-        styleDialog(d, 0.48f);
+        styleDialog(d, 0.7f);
         d.show();
     }
 
-    private TextView dialogBtn(String title, int bg, int fg) {
-        TextView tv = text(title, 14, fg, true);
-        tv.setGravity(Gravity.CENTER);
-        tv.setBackground(round(bg, 14, 0, 0));
-        return tv;
+    private android.content.SharedPreferences cfg() {
+        return getSharedPreferences("xzrex_cfg", MODE_PRIVATE);
     }
 
-    // ================= Dialog 2: MANAGE GAME LIBRARY (Add Apps) =================
-    private void showAddAppsDialog() {
-        final Dialog d = new Dialog(this);
-        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackground(round(CARD_BG, 24, (accent() & 0xFFFFFF) | 0x40000000, 1.5f));
-        root.setPadding(dp(20), dp(18), dp(20), dp(18));
-
-        // Header: Back icon (ic_left) + Add Apps + Search icon (ic_search)
-        LinearLayout head = new LinearLayout(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-
-        ImageView backIv = new ImageView(this);
-        backIv.setImageResource(R.drawable.ic_left);
-        backIv.setColorFilter(0xFFFFFFFF);
-        backIv.setOnClickListener(v -> d.dismiss());
-        head.addView(backIv, new LinearLayout.LayoutParams(dp(22), dp(22)));
-
-        TextView title = text("Add Apps", 17, 0xFFFFFFFF, true);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
-        tlp.leftMargin = dp(12);
-        head.addView(title, tlp);
-
-        ImageView searchIv = new ImageView(this);
-        searchIv.setImageResource(R.drawable.ic_search);
-        searchIv.setColorFilter(TEXT_MUTED);
-        head.addView(searchIv, new LinearLayout.LayoutParams(dp(22), dp(22)));
-
-        root.addView(head);
-
-        // Daftar Game
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-
-        for (int i = 0; i < GameStore.games.size(); i++) {
-            Game g = GameStore.games.get(i);
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(10), 0, dp(10));
-
-            row.addView(Ui.iconPx(this, g, dp(38)), new LinearLayout.LayoutParams(dp(38), dp(38)));
-
-            LinearLayout info = new LinearLayout(this);
-            info.setOrientation(LinearLayout.VERTICAL);
-            info.addView(text(g.name, 14, 0xFFFFFFFF, true));
-            info.addView(text(g.pkg, 11, TEXT_MUTED, false));
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0, -2, 1f);
-            ilp.leftMargin = dp(12);
-            row.addView(info, ilp);
-
-            // Badge Added dengan icon check
-            LinearLayout badge = new LinearLayout(this);
-            badge.setGravity(Gravity.CENTER_VERTICAL);
-            badge.setBackground(round(accent(), 12, 0, 0));
-            badge.setPadding(dp(10), dp(5), dp(12), dp(5));
-
-            ImageView checkIv = new ImageView(this);
-            checkIv.setImageResource(R.drawable.ic_check);
-            checkIv.setColorFilter(0xFFFFFFFF);
-            badge.addView(checkIv, new LinearLayout.LayoutParams(dp(14), dp(14)));
-
-            TextView status = text("Added", 12, 0xFFFFFFFF, true);
-            LinearLayout.LayoutParams stp = new LinearLayout.LayoutParams(-2, -2);
-            stp.leftMargin = dp(5);
-            badge.addView(status, stp);
-
-            row.addView(badge);
-            list.addView(row);
-        }
-
-        scroll.addView(list);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, dp(220));
-        slp.topMargin = dp(12);
-        root.addView(scroll, slp);
-
-        d.setContentView(root);
-        styleDialog(d, 0.58f);
-        d.show();
-    }
-
-    // ================= Dialog 3: ADVANCED SETTINGS (Game Settings) =================
-    private void showAdvancedSettingsDialog() {
-        final Dialog d = new Dialog(this);
-        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackground(round(CARD_BG, 24, (accent() & 0xFFFFFF) | 0x40000000, 1.5f));
-        root.setPadding(dp(22), dp(18), dp(22), dp(18));
-
-        // Header: Back icon + Game Settings
-        LinearLayout head = new LinearLayout(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-
-        ImageView backIv = new ImageView(this);
-        backIv.setImageResource(R.drawable.ic_left);
-        backIv.setColorFilter(0xFFFFFFFF);
-        backIv.setOnClickListener(v -> d.dismiss());
-        head.addView(backIv, new LinearLayout.LayoutParams(dp(22), dp(22)));
-
-        TextView title = text("Game Settings", 17, 0xFFFFFFFF, true);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
-        tlp.leftMargin = dp(12);
-        head.addView(title, tlp);
-        root.addView(head);
-
-        root.addView(settingItem("Screenshot Save Path", "Pictures/Aurora"));
-        root.addView(settingItem("Screenshot Format", "PNG"));
-        root.addView(settingItem("Screenshot Quality", "Lossless (PNG)"));
-
-        // Saklar Background Video Sound
-        LinearLayout sndRow = new LinearLayout(this);
-        sndRow.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout sndText = new LinearLayout(this);
-        sndText.setOrientation(LinearLayout.VERTICAL);
-        sndText.addView(text("Background Video Sound", 14, 0xFFFFFFFF, true));
-        sndText.addView(text("Play audio from the Game quick background Video", 11, TEXT_MUTED, false));
-        sndRow.addView(sndText, new LinearLayout.LayoutParams(0, -2, 1f));
-
-        final PillSwitch sw = new PillSwitch(this);
-        sw.setOn(sp.getBoolean("gs_sound", false));
-        sw.setOnClickListener(v -> {
-            boolean cur = !sp.getBoolean("gs_sound", false);
-            sp.edit().putBoolean("gs_sound", cur).apply();
-            sw.setOn(cur);
-            if (vp != null) {
-                try {
-                    float vol = cur ? 1f : 0f;
-                    vp.setVolume(vol, vol);
-                } catch (Throwable ignored) {
-                }
-            }
-        });
-        sndRow.addView(sw, new LinearLayout.LayoutParams(dp(42), dp(24)));
-        LinearLayout.LayoutParams srp = new LinearLayout.LayoutParams(-1, -2);
-        srp.topMargin = dp(14);
-        root.addView(sndRow, srp);
-
-        d.setContentView(root);
-        styleDialog(d, 0.58f);
-        d.show();
-    }
-
-    private View settingItem(String title, String val) {
-        LinearLayout r = new LinearLayout(this);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout t = new LinearLayout(this);
-        t.setOrientation(LinearLayout.VERTICAL);
-        t.addView(text(title, 14, 0xFFFFFFFF, true));
-        t.addView(text(val, 11, TEXT_MUTED, false));
-        r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
-
-        ImageView arrow = new ImageView(this);
-        arrow.setImageResource(R.drawable.ic_right);
-        arrow.setColorFilter(TEXT_MUTED);
-        r.addView(arrow, new LinearLayout.LayoutParams(dp(16), dp(16)));
-
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(12);
-        r.setLayoutParams(lp);
-        return r;
+    /** Tombol ikon saja (tanpa teks) supaya tidak terpotong di layar sempit. */
+    private View chipBtn(int res, String desc, View.OnClickListener l) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(round(0x99000000, 12, 0, 0));
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(res);
+        iv.setColorFilter(0xFFFFFFFF);
+        f.addView(iv, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        f.setContentDescription(desc);
+        f.setOnClickListener(l);
+        return f;
     }
 
     private void styleDialog(Dialog d, float widthFrac) {
@@ -565,7 +393,169 @@ public class GameSpaceActivity extends XzActivity {
         }
     }
 
-    // ================= Manajemen Wallpaper & Media =================
+    /** Booster: pilih mode. Tiap kartu langsung mengganti mode lalu menampilkan dialog penjelasan mode itu. */
+    private void showBooster() {
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(round(0xF21C1716, 22, C_STROKE, 1.5f));
+        c.setPadding(dp(22), dp(20), dp(22), dp(18));
+        c.addView(text("Booster", 22, 0xFFFFFFFF, true));
+        c.addView(text("Pilih mode. Mode berlaku saat Play Game.", 13, C_MUT, false), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 2, 0, 0));
+        final LinearLayout cards = new LinearLayout(this);
+        final Runnable[] rb = new Runnable[1];
+        rb[0] = () -> {
+            cards.removeAllViews();
+            Booster.Mode cur = Booster.current();
+            boolean first = true;
+            for (final Booster.Mode m : Booster.Mode.values()) {
+                if (m.privileged && !Sh.ready2()) continue;
+                boolean sel = m == cur;
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setGravity(Gravity.CENTER_HORIZONTAL);
+                card.setPadding(dp(8), dp(14), dp(8), dp(14));
+                card.setBackground(round(sel ? 0x33FFFFFF : 0x66202020, 16, sel ? accent() : C_STROKE, sel ? 2f : 1f));
+                ImageView iv = new ImageView(this);
+                iv.setImageResource(m.icon);
+                iv.setColorFilter(sel ? accent() : C_TXT);
+                card.addView(iv, new LinearLayout.LayoutParams(dp(36), dp(36)));
+                card.addView(text(m.label, 15, sel ? accent() : 0xFFFFFFFF, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 8, 0, 0));
+                TextView st = text(sel ? "Aktif" : "Ketuk untuk pilih", 11, C_MUT, false);
+                st.setGravity(Gravity.CENTER);
+                card.addView(st, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 2, 0, 0));
+                card.setOnClickListener(v -> {
+                    Booster.set(m);
+                    rb[0].run();
+                    Dlg.show(this, "Booster", "Mode " + m.label, m.desc, "Tutup", "Oke", null);
+                });
+                cards.addView(card, Ui.lpm(0, Ui.WRAP, 1, first ? 0 : 10, 0, 0, 0));
+                first = false;
+            }
+        };
+        rb[0].run();
+        c.addView(cards, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 16, 0, 0));
+        TextView close = text("Tutup", 15, 0xFFFFFFFF, true);
+        close.setGravity(Gravity.CENTER);
+        close.setBackground(round(accent(), 22, 0, 0));
+        close.setOnClickListener(v -> d.dismiss());
+        c.addView(close, Ui.lpm(Ui.MATCH, dp(44), 0, 0, 16, 0, 0));
+        d.setContentView(c);
+        styleDialog(d, 0.7f);
+        d.show();
+    }
+
+    private interface OnToggle {
+        void on(boolean v);
+    }
+
+    /** Baris dengan saklar segi enam (PillSwitch) yang sama seperti Game Detect. */
+    private View switchRow(String title, String desc, boolean on, final OnToggle cb) {
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.addView(text(title, 16, 0xFFFFFFFF, true));
+        t.addView(text(desc, 12, C_MUT, false));
+        r.addView(t, Ui.lpm(0, Ui.WRAP, 1, 0, 0, 12, 0));
+        final PillSwitch s = new PillSwitch(this);
+        s.setOn(on);
+        final boolean[] st = {on};
+        s.setOnClickListener(v -> {
+            st[0] = !st[0];
+            s.setOn(st[0]);
+            cb.on(st[0]);
+        });
+        r.addView(s, Ui.lp(dp(42), dp(24)));
+        return r;
+    }
+
+    /** Pengaturan Game Space (bukan per game): suara video wallpaper, efek partikel, hapus wallpaper. */
+    private void showSpaceSettings() {
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(round(0xF21C1716, 22, C_STROKE, 1.5f));
+        c.setPadding(dp(22), dp(20), dp(22), dp(18));
+        c.addView(text("Game Space Settings", 22, 0xFFFFFFFF, true));
+        c.addView(switchRow("Suara video wallpaper", "Putar suara saat wallpaper berupa video.", cfg().getBoolean("gs_sound", false), on -> {
+            cfg().edit().putBoolean("gs_sound", on).apply();
+            if (vp != null) {
+                try {
+                    float v = on ? 1f : 0f;
+                    vp.setVolume(v, v);
+                } catch (IllegalStateException ignored) {
+                }
+            }
+        }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 16, 0, 0));
+        c.addView(switchRow("Efek partikel", "Percikan api di latar saat tidak ada wallpaper.", cfg().getBoolean("gs_embers", true), on -> {
+            cfg().edit().putBoolean("gs_embers", on).apply();
+            boolean hasWall = videoFile().exists() || wallFile().exists();
+            embers.setVisibility(!hasWall && on ? View.VISIBLE : View.GONE);
+        }), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 14, 0, 0));
+        LinearLayout act = new LinearLayout(this);
+        TextView del = text("Hapus wallpaper", 15, 0xFFFFFFFF, true);
+        del.setGravity(Gravity.CENTER);
+        del.setBackground(round(C_BTN, 22, 0, 0));
+        del.setOnClickListener(v -> {
+            d.dismiss();
+            confirmRemoveWall();
+        });
+        TextView close = text("Tutup", 15, 0xFFFFFFFF, true);
+        close.setGravity(Gravity.CENTER);
+        close.setBackground(round(accent(), 22, 0, 0));
+        close.setOnClickListener(v -> d.dismiss());
+        act.addView(del, Ui.lpm(0, dp(44), 1, 0, 0, 6, 0));
+        act.addView(close, Ui.lpm(0, dp(44), 1, 6, 0, 0, 0));
+        c.addView(act, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 18, 0, 0));
+        d.setContentView(c);
+        styleDialog(d, 0.55f);
+        d.show();
+    }
+
+    private View iconBtn(int res, View.OnClickListener l) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(round(C_BTN, 22, 0, 0));
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(res);
+        iv.setColorFilter(C_TXT);
+        f.addView(iv, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+        f.setOnClickListener(l);
+        return f;
+    }
+
+    private void select(int i) {
+        if (GameStore.games.isEmpty()) return;
+        idx = Math.max(0, Math.min(i, GameStore.games.size() - 1));
+        Game g = GameStore.games.get(idx);
+        for (int k = 0; k < tiles.size(); k++) {
+            FrameLayout t = tiles.get(k);
+            boolean sel = k == idx;
+            int sz = dp(sel ? 88 : 64);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) t.getLayoutParams();
+            lp.width = sz;
+            lp.height = sz;
+            t.setLayoutParams(lp);
+            t.removeAllViews();
+            t.setPadding(dp(sel ? 4 : 0), dp(sel ? 4 : 0), dp(sel ? 4 : 0), dp(sel ? 4 : 0));
+            t.setBackground(round(sel ? 0x33FFFFFF : 0x00000000, 16, sel ? 0xFFE6E6E6 : 0x00000000, 2.5f));
+            t.setClipToOutline(true);
+            t.setAlpha(sel ? 1f : 0.8f);
+            t.addView(Ui.iconPx(this, GameStore.games.get(k), dp(sel ? 128 : 96)), new FrameLayout.LayoutParams(-1, -1));
+        }
+        nameTv.setText(g.name);
+        String played = g.minutes <= 0 ? "Belum pernah dimainkan" : "Dimainkan " + g.time();
+        heroSub.setText(g.name + "  |  " + played);
+        chipVer.setText("v" + Ui.ver(this, g.pkg));
+        chipTime.setText(g.timeLabel());
+        final View sel = tiles.get(idx);
+        strip.post(() -> strip.smoothScrollTo(Math.max(0, sel.getLeft() - dp(24)), 0));
+    }
+
+    // ------------------------------------------------------------------ wallpaper
+
     private File wallFile() {
         return new File(getFilesDir(), WALL_FILE);
     }
@@ -587,7 +577,7 @@ public class GameSpaceActivity extends XzActivity {
             bgVideo.setOnPreparedListener(mp -> {
                 vp = mp;
                 mp.setLooping(true);
-                float vol = sp.getBoolean("gs_sound", false) ? 1f : 0f;
+                float vol = cfg().getBoolean("gs_sound", false) ? 1f : 0f;
                 mp.setVolume(vol, vol);
                 float vw = mp.getVideoWidth(), vh = mp.getVideoHeight();
                 if (vw > 0 && vh > 0) {
@@ -619,7 +609,7 @@ public class GameSpaceActivity extends XzActivity {
         bgImage.setImageBitmap(nb);
         if (wall != null && wall != nb) wall.recycle();
         wall = nb;
-        embers.setVisibility(nb == null && sp.getBoolean("gs_embers", true) ? View.VISIBLE : View.GONE);
+        embers.setVisibility(nb == null && cfg().getBoolean("gs_embers", true) ? View.VISIBLE : View.GONE);
     }
 
     private void confirmRemoveWall() {
@@ -627,30 +617,19 @@ public class GameSpaceActivity extends XzActivity {
             toast("Belum ada wallpaper");
             return;
         }
-        videoFile().delete();
-        wallFile().delete();
-        applyWallpaper();
-        toast("Wallpaper direset ke default");
+        Dlg.show(this, "Wallpaper", "Hapus wallpaper", "Wallpaper gambar atau video akan dihapus dan tampilan kembali ke default.",
+                "Batal", "Hapus", () -> {
+                    videoFile().delete();
+                    wallFile().delete();
+                    applyWallpaper();
+                });
     }
 
-    private void pickMedia(String mime, int reqCode) {
-        try {
-            Intent i;
-            if (Build.VERSION.SDK_INT >= 33) {
-                i = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
-                if (mime.startsWith("video")) i.setType("video/*");
-                else if (mime.startsWith("image")) i.setType("image/*");
-            } else {
-                i = new Intent(Intent.ACTION_GET_CONTENT);
-                i.setType(mime);
-                i.addCategory(Intent.CATEGORY_OPENABLE);
-            }
-            startActivityForResult(i, reqCode);
-        } catch (RuntimeException e) {
-            toast("Tidak dapat membuka galeri");
-        }
+    private void toast(String m) {
+        android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_LONG).show();
     }
 
+    /** Pilih gambar atau video. Video harus 30 detik atau kurang. */
     private void handleWall(final Uri uri) {
         String mime = getContentResolver().getType(uri);
         if (mime != null && mime.startsWith("video/")) saveVideo(uri);
@@ -667,23 +646,32 @@ public class GameSpaceActivity extends XzActivity {
                 r.release();
                 long ms = ds == null ? 0 : Long.parseLong(ds);
                 if (ms <= 0) {
-                    err = "Video tidak dapat dibaca";
+                    err = "Video tidak bisa dibaca";
                 } else if (ms > MAX_VIDEO_MS) {
-                    err = "Maksimal video 30 detik";
+                    err = "Video maksimal 30 detik (video ini " + Math.round(ms / 1000f) + " detik)";
                 } else {
                     File tmp = new File(getFilesDir(), VIDEO_FILE + ".tmp");
                     InputStream in = getContentResolver().openInputStream(uri);
                     FileOutputStream out = new FileOutputStream(tmp);
                     byte[] buf = new byte[64 * 1024];
+                    long total = 0;
                     int n;
                     while (in != null && (n = in.read(buf)) > 0) {
+                        total += n;
+                        if (total > 200L * 1024 * 1024) {
+                            err = "Ukuran video terlalu besar (maks 200 MB)";
+                            break;
+                        }
                         out.write(buf, 0, n);
                     }
                     out.close();
                     if (in != null) in.close();
-                    videoFile().delete();
-                    if (!tmp.renameTo(videoFile())) err = "Gagal menyimpan video";
-                    else wallFile().delete();
+                    if (err == null) {
+                        videoFile().delete();
+                        if (!tmp.renameTo(videoFile())) err = "Gagal menyimpan video";
+                        else wallFile().delete();
+                    }
+                    if (err != null) tmp.delete();
                 }
             } catch (Throwable t) {
                 err = "Gagal memuat video";
@@ -693,9 +681,33 @@ public class GameSpaceActivity extends XzActivity {
                 if (e != null) toast(e);
                 else applyWallpaper();
             });
-        }, "aurora-wallv").start();
+        }, "xz-wallv").start();
     }
 
+    private void applyDim() {
+        int pct = Math.max(0, Math.min(80, sp.getInt("gs_dim", 25)));
+        dim.setBackgroundColor(Color.argb(Math.round(pct * 2.55f), 0, 0, 0));
+    }
+
+    /** Langsung ke pemilih galeri (Google Foto / photo picker). Tahan lama tombolnya untuk menghapus wallpaper. */
+    private void pickWallpaper() {
+        try {
+            Intent i;
+            if (Build.VERSION.SDK_INT >= 33) {
+                i = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
+            } else {
+                i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+            }
+            startActivityForResult(i, REQ_WALL);
+        } catch (RuntimeException e) {
+            toast("Tidak bisa membuka galeri");
+        }
+    }
+
+    /** Baca gambar pilihan, kecilkan ke sekitar resolusi layar, simpan sebagai gs_bg.jpg. */
     private void saveWallpaper(final Uri uri) {
         new Thread(() -> {
             boolean ok = false;
@@ -731,17 +743,18 @@ public class GameSpaceActivity extends XzActivity {
             handler.post(() -> {
                 if (done) applyWallpaper();
             });
-        }, "aurora-wall").start();
+        }, "xz-wall").start();
     }
 
-    private void applyDim() {
-        int pct = Math.max(0, Math.min(80, sp.getInt("gs_dim", 25)));
-        dim.setBackgroundColor(Color.argb(Math.round(pct * 2.55f), 0, 0, 0));
+    private TextView pill(String s, boolean primary) {
+        int acc = PageHeader.accent(this) | 0xFF000000;
+        TextView t = text(s, 15, primary ? 0xFFFFFFFF : 0xFFE6E0DC, true);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(primary ? round(acc, 24, 0, 0) : round(0x00000000, 24, 0x55FFFFFF, 1.5f));
+        return t;
     }
 
-    private void toast(String m) {
-        android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_SHORT).show();
-    }
+    // ------------------------------------------------------------------ siklus
 
     @Override
     protected void onResume() {
@@ -778,7 +791,7 @@ public class GameSpaceActivity extends XzActivity {
         super.onActivityResult(req, res, data);
         if (req == REQ_LAUNCH) {
             if (res == RESULT_OK) finish();
-        } else if ((req == REQ_PHOTO || req == REQ_VIDEO) && res == RESULT_OK && data != null && data.getData() != null) {
+        } else if (req == REQ_WALL && res == RESULT_OK && data != null && data.getData() != null) {
             handleWall(data.getData());
         }
     }
