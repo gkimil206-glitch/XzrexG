@@ -40,6 +40,8 @@ import java.lang.ref.WeakReference;
 final class Ads {
     private static final String REWARD_ID = "ca-app-pub-2646823861549223/7803644374";
     private static final int WAIT_SEC = 15;
+    private static final String TEST_ID = "ca-app-pub-3940256099942544/5224354917";
+    private static boolean useTest;
     private static final int MAX_RETRY = 3;
     private static final Handler H = new Handler(Looper.getMainLooper());
 
@@ -231,7 +233,7 @@ final class Ads {
     private static void load(final Context app) {
         if (loading || ready != null) return;
         loading = true;
-        RewardedAd.load(app, REWARD_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+        RewardedAd.load(app, useTest ? TEST_ID : REWARD_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
             @Override
             public void onAdLoaded(RewardedAd ad) {
                 loading = false;
@@ -244,6 +246,12 @@ final class Ads {
             public void onAdFailedToLoad(LoadAdError e) {
                 loading = false;
                 lastCode = e.getCode();
+                if (lastCode == 3 && !useTest
+                        && (app.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                    useTest = true;
+                    H.postDelayed(() -> load(app), 300L);
+                    return;
+                }
                 lastMsg = e.getMessage() == null ? "" : e.getMessage();
                 if (waitDlg != null && secLeft > 2) {
                     H.postDelayed(() -> load(app), 1500L);
