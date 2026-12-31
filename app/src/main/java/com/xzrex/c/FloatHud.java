@@ -1145,11 +1145,12 @@ final class FloatHud {
             try {
                 if (a.length >= 5) {
                     macroPts.add(new int[]{Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]),
-                            Integer.parseInt(a[3]), Integer.parseInt(a[4])});
+                            Integer.parseInt(a[3]), Integer.parseInt(a[4]),
+                            a.length >= 7 ? Integer.parseInt(a[5]) : 0, a.length >= 7 ? Integer.parseInt(a[6]) : 8});
                 } else if (a.length >= 2) {
                     int gx = Integer.parseInt(a[0]), gy = Integer.parseInt(a[1]);
                     int ms = a.length >= 3 ? Integer.parseInt(a[2]) : macroDefMs();
-                    macroPts.add(new int[]{gx, gy, ms, gx + off, gy});
+                    macroPts.add(new int[]{gx, gy, ms, gx + off, gy, 0, 8});
                 }
             } catch (NumberFormatException ignored) {
             }
@@ -1176,7 +1177,7 @@ final class FloatHud {
             Notice.show(app, "Batas tombol Macro paket kamu: " + Plans.macroMax(app), 2500);
             return;
         }
-        macroPts.add(new int[]{tx, ty, ms, tx, ty});
+        macroPts.add(new int[]{tx, ty, ms, tx, ty, 0, 8});
         saveMacro();
         refreshMarks();
     }
@@ -1281,7 +1282,11 @@ final class FloatHud {
             final long t0 = android.os.SystemClock.uptimeMillis();
             final int n = Math.max(1, Math.min(20, 400 / ms));
             boolean sent;
-            if (grp.size() > 1) {
+            if (pt.length > 6 && pt[5] != 0 && grp.size() <= 1) {
+                int dist = Math.round(pt[6] * 6 * dp);
+                sent = svc.swipe(tx, ty, tx, Math.max(0, ty + (pt[5] == 1 ? -dist : dist)), Math.max(20, Math.min(ms, 60)),
+                        ok -> next(s, ms, t0, ok));
+            } else if (grp.size() > 1) {
                 int[] xs = new int[grp.size()];
                 int[] ys = new int[grp.size()];
                 for (int i = 0; i < grp.size(); i++) {
@@ -1321,6 +1326,7 @@ final class FloatHud {
             setMacroCard(true);
         } else {
             macroActive = false;
+            closeToolbar();
             stopMacro();
             setMacroCard(false);
             refreshMarks();
@@ -1438,7 +1444,7 @@ final class FloatHud {
                     }
                     case android.view.MotionEvent.ACTION_UP:
                         if (moved) saveMacro();
-                        else openEditor(i);
+                        else openToolbar(i);
                         return true;
                     default:
                         return true;
@@ -1676,7 +1682,7 @@ final class FloatHud {
                 return;
             }
             int[] s2 = screenSize();
-            macroPts.add(new int[]{s2[0] / 2, s2[1] / 2, macroDefMs(), s2[0] / 2, s2[1] / 2});
+            macroPts.add(new int[]{s2[0] / 2, s2[1] / 2, macroDefMs(), s2[0] / 2, s2[1] / 2, 0, 8});
             saveMacro();
             refreshMarks();
             openEditor(macroPts.size() - 1);
@@ -1781,6 +1787,312 @@ final class FloatHud {
             macroEditor = null;
             closeEditor();
         }
+    }
+
+    // ---------------- Toolbar Macro: dua bar melayang (aksi + pengaturan titik terpilih) ----------------
+
+    private View barTop, barSel;
+    private WindowManager.LayoutParams barTopLp, barSelLp;
+    private int barIdx = -1;
+    private boolean marksHidden;
+    private String barSnap = "";
+
+    private int ptType(int[] pt) {
+        return pt.length > 5 ? pt[5] : 0;
+    }
+
+    private int ptPower(int[] pt) {
+        return pt.length > 6 ? pt[6] : 8;
+    }
+
+    /** Ikon bar digambar sendiri (tanpa file gambar): 0 panah+, 1 ketuk+, 2 mata, 3 titik tiga, 4 tempat sampah, 5 pegangan. */
+    private final class BarIcon extends View {
+        private final int kind;
+        private int col;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        BarIcon(int kind, int col) {
+            super(app);
+            this.kind = kind;
+            this.col = col;
+            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            p.setStrokeWidth(2f * dp);
+        }
+
+        void setCol(int c) {
+            col = c;
+            invalidate();
+        }
+
+        private void plus(android.graphics.Canvas c, float x, float y, float r) {
+            c.drawLine(x - r, y, x + r, y, p);
+            c.drawLine(x, y - r, x, y + r, p);
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f, s = Math.min(w, h) / 2f;
+            p.setColor(col);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            switch (kind) {
+                case 0: {
+                    float ax = cx - s * 0.2f;
+                    c.drawLine(ax, cy + s * 0.55f, ax, cy - s * 0.5f, p);
+                    c.drawLine(ax - s * 0.32f, cy - s * 0.18f, ax, cy - s * 0.5f, p);
+                    c.drawLine(ax + s * 0.32f, cy - s * 0.18f, ax, cy - s * 0.5f, p);
+                    plus(c, cx + s * 0.5f, cy - s * 0.5f, s * 0.2f);
+                    break;
+                }
+                case 1:
+                    c.drawCircle(cx - s * 0.12f, cy + s * 0.12f, s * 0.42f, p);
+                    plus(c, cx + s * 0.5f, cy - s * 0.5f, s * 0.2f);
+                    break;
+                case 2:
+                    c.drawOval(new android.graphics.RectF(cx - s * 0.75f, cy - s * 0.42f, cx + s * 0.75f, cy + s * 0.42f), p);
+                    c.drawCircle(cx, cy, s * 0.2f, p);
+                    break;
+                case 3:
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    c.drawCircle(cx - s * 0.5f, cy, s * 0.14f, p);
+                    c.drawCircle(cx, cy, s * 0.14f, p);
+                    c.drawCircle(cx + s * 0.5f, cy, s * 0.14f, p);
+                    break;
+                case 4:
+                    c.drawLine(cx - s * 0.5f, cy - s * 0.4f, cx + s * 0.5f, cy - s * 0.4f, p);
+                    c.drawLine(cx - s * 0.18f, cy - s * 0.4f, cx - s * 0.18f, cy - s * 0.62f, p);
+                    c.drawLine(cx + s * 0.18f, cy - s * 0.4f, cx + s * 0.18f, cy - s * 0.62f, p);
+                    c.drawLine(cx - s * 0.18f, cy - s * 0.62f, cx + s * 0.18f, cy - s * 0.62f, p);
+                    c.drawRoundRect(new android.graphics.RectF(cx - s * 0.36f, cy - s * 0.3f, cx + s * 0.36f, cy + s * 0.6f), 3 * dp, 3 * dp, p);
+                    break;
+                default:
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    for (int i = 0; i < 2; i++) {
+                        for (int j = 0; j < 3; j++) {
+                            c.drawCircle(cx + (i == 0 ? -s * 0.28f : s * 0.28f), cy + (j - 1) * s * 0.55f, s * 0.13f, p);
+                        }
+                    }
+                    break;
+            }
+        }
+    }
+
+    private FrameLayout barBtn(View icon, int bg) {
+        FrameLayout f = new FrameLayout(app);
+        f.setBackground(rounded(bg, 14 * dp));
+        f.addView(icon, new FrameLayout.LayoutParams(Math.round(24 * dp), Math.round(24 * dp), Gravity.CENTER));
+        return f;
+    }
+
+    private void applyMarkAlpha() {
+        for (View v : macroMarks) v.setAlpha(marksHidden ? 0.08f : macroAlpha());
+    }
+
+    private void closeToolbar() {
+        removeQuiet(barTop);
+        removeQuiet(barSel);
+        barTop = null;
+        barSel = null;
+        barIdx = -1;
+        marksHidden = false;
+        applyMarkAlpha();
+        closeEditor();
+    }
+
+    private void addBarPoint(int type) {
+        if (macroPts.size() >= Plans.macroMax(app)) {
+            Notice.show(app, "Batas tombol Macro paket kamu: " + Plans.macroMax(app), 2500);
+            return;
+        }
+        int[] s2 = screenSize();
+        int k = macroPts.size();
+        int gx = s2[0] / 2 + (k % 5) * Math.round(24 * dp) - Math.round(48 * dp);
+        int gy = s2[1] / 2 + (k % 3) * Math.round(24 * dp);
+        macroPts.add(new int[]{gx, gy, macroDefMs(), gx, gy, type, 8});
+        saveMacro();
+        refreshMarks();
+        openToolbar(macroPts.size() - 1);
+    }
+
+    private void openToolbar(final int sel) {
+        loadMacro();
+        if (macroEditor != null) closeEditor();
+        if (barTop == null) {
+            barSnap = macroString();
+            buildBarTop();
+        }
+        barIdx = sel >= 0 && sel < macroPts.size() ? sel : -1;
+        editIdx = barIdx;
+        if (barIdx >= 0) placeCross(macroPts.get(barIdx));
+        buildBarSel();
+    }
+
+    private void buildBarTop() {
+        final int[] sc = screenSize();
+        final LinearLayout bar = new LinearLayout(app);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackground(roundedStroke(0xF2141519, 24 * dp, 0x1AFFFFFF));
+        int pd = Math.round(8 * dp);
+        bar.setPadding(pd, pd, pd, pd);
+        final WindowManager.LayoutParams lp = params(-2, -2, Gravity.TOP | Gravity.START, true);
+        lp.x = Math.max(0, (sc[0] - Math.round(430 * dp)) / 2);
+        lp.y = Math.round(10 * dp);
+        barTopLp = lp;
+
+        BarIcon handle = new BarIcon(5, 0xFF9A9CA3);
+        handle.setOnTouchListener(new View.OnTouchListener() {
+            float sx, sy;
+            int ox, oy;
+
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        sx = e.getRawX();
+                        sy = e.getRawY();
+                        ox = lp.x;
+                        oy = lp.y;
+                        return true;
+                    case android.view.MotionEvent.ACTION_MOVE:
+                        lp.x = Math.max(0, ox + Math.round(e.getRawX() - sx));
+                        lp.y = Math.max(0, oy + Math.round(e.getRawY() - sy));
+                        try {
+                            wm.updateViewLayout(bar, lp);
+                            if (barSel != null && barSelLp != null) {
+                                barSelLp.x = lp.x;
+                                barSelLp.y = lp.y + Math.round(62 * dp);
+                                wm.updateViewLayout(barSel, barSelLp);
+                            }
+                        } catch (RuntimeException ignored) {
+                        }
+                        return true;
+                    default:
+                        return true;
+                }
+            }
+        });
+        bar.addView(handle, new LinearLayout.LayoutParams(Math.round(22 * dp), Math.round(40 * dp)));
+
+        int bs = Math.round(44 * dp);
+        View dragB = barBtn(new BarIcon(0, 0xFFFFFFFF), 0xFF1E1F24);
+        dragB.setOnClickListener(v -> addBarPoint(1));
+        bar.addView(dragB, boxLp(bs, bs, 6, 0));
+        View tapB = barBtn(new BarIcon(1, 0xFFFFFFFF), 0xFF1E1F24);
+        tapB.setOnClickListener(v -> addBarPoint(0));
+        bar.addView(tapB, boxLp(bs, bs, 6, 0));
+        final BarIcon eye = new BarIcon(2, 0xFFFFFFFF);
+        View eyeB = barBtn(eye, 0xFF1E1F24);
+        eyeB.setOnClickListener(v -> {
+            marksHidden = !marksHidden;
+            eye.setCol(marksHidden ? 0xFF6E7078 : 0xFFFFFFFF);
+            applyMarkAlpha();
+        });
+        bar.addView(eyeB, boxLp(bs, bs, 6, 0));
+        final Glyph pw = new Glyph(app, Glyph.POWER, macroLocked() ? MY : 0xFFFFFFFF);
+        View pwB = barBtn(pw, 0xFF1E1F24);
+        pwB.setOnClickListener(v -> {
+            cfg.edit().putBoolean("macro_locked", !macroLocked()).apply();
+            pw.setColor(macroLocked() ? MY : 0xFFFFFFFF);
+            refreshMarks();
+            applyMarkAlpha();
+        });
+        bar.addView(pwB, boxLp(bs, bs, 6, 0));
+        View undoB = barBtn(new Glyph(app, Glyph.HISTORY, 0xFFFFFFFF), 0xFF1E1F24);
+        undoB.setOnClickListener(v -> {
+            if (macroPts.isEmpty()) return;
+            macroPts.remove(macroPts.size() - 1);
+            saveMacro();
+            refreshMarks();
+            openToolbar(macroPts.size() - 1);
+        });
+        bar.addView(undoB, boxLp(bs, bs, 6, 0));
+        View xB = barBtn(new Glyph(app, Glyph.CLOSE, 0xFFFFFFFF), 0xFF1E1F24);
+        xB.setOnClickListener(v -> {
+            macroPts.clear();
+            parseMacro(barSnap, false);
+            saveMacro();
+            refreshMarks();
+            closeToolbar();
+        });
+        bar.addView(xB, boxLp(bs, bs, 6, 0));
+        View okB = barBtn(new Glyph(app, Glyph.CHECK, 0xFF141519), 0xFFF2F2F4);
+        okB.setOnClickListener(v -> {
+            cfg.edit().putBoolean("macro_locked", true).apply();
+            saveMacro();
+            refreshMarks();
+            closeToolbar();
+        });
+        bar.addView(okB, boxLp(bs, bs, 6, 0));
+        if (add(bar, lp)) barTop = bar;
+    }
+
+    private void buildBarSel() {
+        removeQuiet(barSel);
+        barSel = null;
+        if (barIdx < 0 || barIdx >= macroPts.size() || barTopLp == null) return;
+        final int[] pt = macroPts.get(barIdx);
+        final int idx = barIdx;
+        final boolean drag = ptType(pt) != 0;
+        LinearLayout bar = new LinearLayout(app);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackground(roundedStroke(0xF2141519, 24 * dp, 0x1AFFFFFF));
+        int pd = Math.round(8 * dp);
+        bar.setPadding(pd, pd, pd, pd);
+        int bs = Math.round(44 * dp);
+        bar.addView(label(drag ? "Drag" : "Tap", MY, 17, true), boxLp(-2, -2, 8, 0));
+        if (drag) {
+            LinearLayout seg = ySegmented(new String[]{"Up", "Down"}, ptType(pt) == 2 ? 1 : 0, i -> {
+                pt[5] = i == 1 ? 2 : 1;
+                saveMacro();
+            });
+            bar.addView(seg, boxLp(Math.round(120 * dp), bs, 10, 0));
+        }
+        LinearLayout row = new LinearLayout(app);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(rounded(0xFF1E1F24, 22 * dp));
+        row.setPadding(Math.round(14 * dp), 0, Math.round(14 * dp), 0);
+        row.addView(label(drag ? "Power" : "Interval", 0xFFFFFFFF, 14, true), boxLp(-2, -2, 0, 0));
+        final TextView val = label(drag ? String.valueOf(ptPower(pt)) : pt[2] + " ms", 0xFFFFFFFF, 14, true);
+        final int floor = Plans.macroMinMs(app);
+        SeekBar sb = drag
+                ? ySeek(19, ptPower(pt) - 1, new Seeker() {
+                    @Override
+                    public void onProgressChanged(SeekBar s, int p, boolean u) {
+                        pt[6] = p + 1;
+                        val.setText(String.valueOf(p + 1));
+                        if (u) saveMacro();
+                    }
+                })
+                : ySeek(1000 - floor, Math.max(floor, Math.min(1000, pt[2])) - floor, new Seeker() {
+                    @Override
+                    public void onProgressChanged(SeekBar s, int p, boolean u) {
+                        pt[2] = p + floor;
+                        val.setText((p + floor) + " ms");
+                        if (u) saveMacro();
+                    }
+                });
+        row.addView(sb, new LinearLayout.LayoutParams(Math.round(150 * dp), -2));
+        row.addView(val, boxLp(-2, -2, 6, 0));
+        bar.addView(row, boxLp(-2, bs, 10, 0));
+        View more = barBtn(new BarIcon(3, 0xFFFFFFFF), 0xFF2B2D33);
+        more.setOnClickListener(v -> {
+            closeToolbar();
+            openEditor(idx);
+        });
+        bar.addView(more, boxLp(bs, bs, 10, 0));
+        View del = barBtn(new BarIcon(4, MBAD), MBAD_D);
+        del.setOnClickListener(v -> {
+            if (idx < macroPts.size()) macroPts.remove(idx);
+            saveMacro();
+            refreshMarks();
+            openToolbar(Math.min(idx, macroPts.size() - 1));
+        });
+        bar.addView(del, boxLp(bs, bs, 8, 0));
+        WindowManager.LayoutParams lp = params(-2, -2, Gravity.TOP | Gravity.START, true);
+        lp.x = barTopLp.x;
+        lp.y = barTopLp.y + Math.round(62 * dp);
+        barSelLp = lp;
+        if (add(bar, lp)) barSel = bar;
     }
 
     private void setPick(boolean on) {

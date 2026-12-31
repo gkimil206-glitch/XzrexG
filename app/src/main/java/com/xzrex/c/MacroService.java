@@ -72,6 +72,33 @@ public class MacroService extends AccessibilityService {
         return ok;
     }
 
+    /** Geser satu jari dari (x1, y1) ke (x2, y2); dipakai macro bertipe Drag. */
+    boolean swipe(int x1, int y1, int x2, int y2, long durationMs, final TapDone done) {
+        Path p = new Path();
+        p.moveTo(x1, y1);
+        p.lineTo(x2, y2);
+        GestureDescription.StrokeDescription s = new GestureDescription.StrokeDescription(p, 0, Math.max(1, durationMs));
+        GestureResultCallback cb = done == null ? null : new GestureResultCallback() {
+            @Override
+            public void onCompleted(GestureDescription g) {
+                done.done(true);
+            }
+
+            @Override
+            public void onCancelled(GestureDescription g) {
+                done.done(false);
+            }
+        };
+        boolean ok = false;
+        try {
+            ok = dispatchGesture(new GestureDescription.Builder().addStroke(s).build(), cb,
+                    new android.os.Handler(android.os.Looper.getMainLooper()));
+        } catch (RuntimeException ignored) {
+        }
+        if (!ok && done != null) done.done(false);
+        return ok;
+    }
+
     /** Beberapa ketukan sekaligus dalam satu gestur (jauh lebih sedikit panggilan ke sistem). */
     boolean tapBatch(int x, int y, int count, long intervalMs, final TapDone done) {
         int n = Math.max(1, Math.min(Math.max(1, GestureDescription.getMaxStrokeCount()), count));
