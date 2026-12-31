@@ -949,7 +949,7 @@ final class FloatHud {
     private GradientDrawable markBg() {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        g.setColor((macroColor() g.setColor((macroColor() & 0x00FFFFFF) | 0x33000000); 0x00FFFFFF) | 0x22000000);
+        g.setColor((macroColor() g.setColor((macroColor() g.setColor((macroColor() & 0x00FFFFFF) | 0x33000000); 0x00FFFFFF) | 0x24000000); 0x00FFFFFF) | 0x22000000);
         g.setStroke(Math.max(1, Math.round(macroStroke10() / 10f * dp)), macroColor());
         return g;
     }

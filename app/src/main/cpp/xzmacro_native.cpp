@@ -4,7 +4,7 @@
 #include <cmath>
 
 /**
- * Struktur data titik sentuh pada lapisan kode asli C++.
+ * Struktur data titik sentuh multi-touch pada lapisan C++.
  */
 struct TitikSentuhAsli {
     int nomorUrut;
@@ -49,14 +49,14 @@ Java_com_xzrex_c_MesinMakroAsli_dapatkanJumlahTitikSentuh(
 }
 
 /**
- * Mengoptimalkan jalur sentuhan banyak titik simultan/multi-touch dan mengembalikan larik koordinat presisi.
+ * Mengoptimalkan kalkulasi jalur titik sentuh presisi tinggi (multi-touch Gloo Wall Fast).
  */
 extern "C" JNIEXPORT jfloatArray JNICALL
 Java_com_xzrex_c_MesinMakroAsli_kalkulasiJalurPresisiTinggi(
         JNIEnv* lingkunganJni,
         jobject objekPanggil,
         jfloat faktorPengaliKecepatan) {
-    int jumlahTitik = daftarTitikSentuhGlobal.size();
+    int jumlahTitik = static_cast<int>(daftarTitikSentuhGlobal.size());
     if (jumlahTitik == 0) {
         return lingkunganJni->NewFloatArray(0);
     }
@@ -73,7 +73,7 @@ Java_com_xzrex_c_MesinMakroAsli_kalkulasiJalurPresisiTinggi(
         hasilKalkulasi.push_back(static_cast<float>(titik.durasiTekanMikrodetik / 1000LL) / faktorAman);
     }
 
-    jfloatArray larikHasilJava = lingkunganJni->NewFloatArray(hasilKalkulasi.size());
-    lingkunganJni->SetFloatArrayRegion(larikHasilJava, 0, hasilKalkulasi.size(), hasilKalkulasi.data());
+    jfloatArray larikHasilJava = lingkunganJni->NewFloatArray(static_cast<jsize>(hasilKalkulasi.size()));
+    lingkunganJni->SetFloatArrayRegion(larikHasilJava, 0, static_cast<jsize>(hasilKalkulasi.size()), hasilKalkulasi.data());
     return larikHasilJava;
 }
