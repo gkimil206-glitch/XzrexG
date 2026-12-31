@@ -17,7 +17,7 @@ import android.widget.TextView;
 
 /** Dialog "Low Energy" (bottom sheet) saat energi kurang untuk membuka Space / Direct Open. */
 final class LowEnergySheet {
-    static final int AD_REWARD = 40;
+    static final int AD_REWARD = 20;
 
     private LowEnergySheet() {
     }

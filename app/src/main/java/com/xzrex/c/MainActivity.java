@@ -500,6 +500,7 @@ public class MainActivity extends XzActivity {
         ev.addView(maxTv);
         plusBtn = null;
         ev.setClickable(true);
+        ev.setPadding(Ui.dp(8), Ui.dp(6), Ui.dp(16), Ui.dp(6));
         ev.setOnClickListener(v -> {
             if (GameStore.unlimited()) {
                 toast(t("Unlimited energy", "Energi unlimited"));
