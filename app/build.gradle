@@ -13,23 +13,23 @@ android {
         versionCode 1
         versionName "1.0"
         ndk {
-            abiFilters 'arm64-v8a', 'armeabi-v7a'
+            abiFilters 'arm64-v8a'
         }
     }
 
     signingConfigs {
         release {
-            storeFile file("debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
+            storeFile file("xzrex-release.p12")
+            storeType "pkcs12"
+            storePassword "xzrex2027"
+            keyAlias "xzrex"
+            keyPassword "xzrex2027"
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            debuggable false
             signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
