@@ -25,11 +25,11 @@ jobs:
         gradle-version: '8.2'
         cache-disabled: true
 
-    - name: Build Debug APK
-      run: gradle assembleDebug --no-daemon --stacktrace
+    - name: Build Release APK
+      run: gradle assembleRelease --no-daemon --stacktrace
 
-    - name: Upload Debug APK
+    - name: Upload Release APK
       uses: actions/upload-artifact@v6
       with:
-        name: Xzrex-Debug-APK
-        path: app/build/outputs/apk/debug/*.apk
+        name: Xzrex-Release-APK
+        path: app/build/outputs/apk/release/*.apk
