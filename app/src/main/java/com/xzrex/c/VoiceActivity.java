@@ -5,11 +5,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
 import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -66,7 +64,11 @@ public class VoiceActivity extends Activity {
         btnBox.addView(btnRecord, Ui.lpm(0, Ui.WRAP, 1, 0, 0, Ui.dp(8), 0));
 
         btnPlay = makePillButton(t("Play Test", "Putar Uji"), 0xFF2A2222);
-        btnPlay.setOnClickListener(v -> VoiceChanger.playEffect());
+        btnPlay.setOnClickListener(v -> {
+            int fx = sp.getInt("voice_fx", 0);
+            float amt = sp.getInt("voice_amount", 50) / 100.0f;
+            VoiceChanger.play(fx, amt);
+        });
         btnBox.addView(btnPlay, Ui.lpm(0, Ui.WRAP, 1, Ui.dp(8), 0, 0, 0));
         root.addView(btnBox, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, Ui.dp(16), 0, Ui.dp(16)));
 
