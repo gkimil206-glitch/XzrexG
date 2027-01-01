@@ -15,7 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Dialog "Kredit Terbatas" (bottom sheet) saat energi kurang untuk membuka Space / Direct Open. */
+/** Dialog "Kredit Terbatas" (bottom sheet) saat kredit kurang untuk membuka Space / Direct Open. */
 final class LowEnergySheet {
     static final int AD_REWARD = 100;
 
@@ -61,19 +61,19 @@ final class LowEnergySheet {
         c.addView(ib, Ui.lpm(Ui.dp(88), Ui.dp(88), 0, 0, 0, 0, 18));
 
         c.addView(Ui.text(a, "Kredit Terbatas", 28, 0xFFFFFFFF, true), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 0, 0, 14));
-        TextView msg = Ui.text(a, "Dibutuhkan minimal " + need + " Kredit untuk membuka game. Dapatkan kredit gratis sekarang!"
-                "", 16, 0xFFE6DADA, false);
+        TextView msg = Ui.text(a, "Dibutuhkan minimal " + need + " Kredit untuk membuka game. Dapatkan kredit gratis sekarang!", 16, 0xFFE6DADA, false);
         msg.setGravity(Gravity.CENTER);
         c.addView(msg, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, 0, 22));
 
-                TextView claim = button(a, "Klaim Kredit Gratis (+100 Kredit)", acc, 0xFF000000);
+        TextView claim = button(a, "Klaim Kredit Gratis (+100 Kredit)", acc, 0xFF000000);
         claim.setOnClickListener(v -> {
             d.dismiss();
             GameStore.addEnergy(100);
             Notice.show(a, "+100 Kredit berhasil ditambahkan!");
         });
         c.addView(claim, Ui.lpm(Ui.MATCH, Ui.dp(56), 0, 0, 0, 0, 10));
-TextView watch = button(a, "Tonton Iklan (+" + AD_REWARD + " Kredit)", acc, XzTheme.c(0xFF2A0705));
+
+        TextView watch = button(a, "Tonton Iklan (+" + AD_REWARD + " Kredit)", acc, XzTheme.c(0xFF2A0705));
         watch.setOnClickListener(v -> {
             d.dismiss();
             Ads.showRewarded(a, () -> {
