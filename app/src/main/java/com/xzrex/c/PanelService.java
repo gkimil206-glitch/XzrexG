@@ -350,8 +350,9 @@ public class PanelService extends Service {
         final android.content.SharedPreferences sp = getSharedPreferences("xzrex_cfg", MODE_PRIVATE);
         final int yDp = sp.getInt("handle_y_dp", 70);
         sp.edit().putInt("handle_y_dp", yDp).putBoolean("handle_locked", true).apply();
+        final int acc = PageHeader.accent(this) | 0xFF000000;
         final WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                Math.round(5 * dp), Math.round(100 * dp),
+                Math.round(8 * dp), Math.round(110 * dp),
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                         ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                         : WindowManager.LayoutParams.TYPE_PHONE,
@@ -363,12 +364,15 @@ public class PanelService extends Service {
         lp.x = 0;
         lp.y = Math.round(yDp * dp);
 
-        final float swipe = 28 * dp;
-        final float slop = 8 * dp;
-        final float pull = 140 * dp; // jarak tarik = panel terbuka penuh
-        final float[] st = new float[3]; // 0 = x awal, 1 = sudah geser jauh, 2 = sedang menarik panel
+        final float swipe = 24 * dp;
+        final float slop = 6 * dp;
+        final float pull = 140 * dp;
+        final float[] st = new float[3];
         View v = new View(this);
-        v.setBackgroundResource(R.drawable.handle_line);
+        android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+        gd.setColor(acc);
+        gd.setCornerRadii(new float[]{0, 0, 8 * dp, 8 * dp, 8 * dp, 8 * dp, 0, 0});
+        v.setBackground(gd);
         v.setAlpha(0f);
         v.setTranslationX(-8 * dp);
         v.setOnTouchListener((view, e) -> {

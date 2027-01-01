@@ -186,6 +186,7 @@ public class MainActivity extends XzActivity {
         @Override
         public void run() {
             Sh.pullBinder();
+            askShizuku();
             if (levelTv != null) {
                 updateRunning();
                 updateLevel();
@@ -500,7 +501,6 @@ public class MainActivity extends XzActivity {
         ev.addView(maxTv);
         plusBtn = null;
         ev.setClickable(true);
-        ev.setPadding(Ui.dp(8), Ui.dp(6), Ui.dp(16), Ui.dp(6));
         ev.setOnClickListener(v -> {
             if (GameStore.unlimited()) {
                 toast(t("Unlimited energy", "Energi unlimited"));
@@ -526,7 +526,7 @@ public class MainActivity extends XzActivity {
         spacePill.addView(pt, new FrameLayout.LayoutParams(Ui.WRAP, Ui.MATCH, Gravity.CENTER));
         spacePill.setClickable(true);
         spacePill.setOnClickListener(v -> {
-            if (false && ActivationCenter.level(this) < 2) {
+            if (ActivationCenter.level(this) < 2) {
                 ActivationCenter.onDismiss = this::updateRunning;
                 ActivationCenter.show(this);
                 return;
@@ -638,7 +638,7 @@ public class MainActivity extends XzActivity {
 
     /** Add Game: bila akses Level 1 belum aktif, tampilkan Activation Center dulu. */
     private void addGameClick() {
-        if (false && ActivationCenter.level(this) < 2) {
+        if (ActivationCenter.level(this) < 2) {
             ActivationCenter.onDismiss = this::updateRunning;
             ActivationCenter.show(this);
             return;
@@ -665,7 +665,7 @@ public class MainActivity extends XzActivity {
         updateRunning();
         updateLevel();
         boolean unl = GameStore.unlimited();
-        eng.setText(unl ? "Unlimited" : String.valueOf(GameStore.energy));
+        eng.setText(unl ? "∞  Unlimited" : String.valueOf(GameStore.energy));
         eng.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, unl ? 24 : 26);
         if (maxTv != null) maxTv.setVisibility(unl ? View.GONE : View.VISIBLE);
         if (plusBtn != null) plusBtn.setVisibility(unl ? View.GONE : View.VISIBLE);
@@ -827,14 +827,15 @@ public class MainActivity extends XzActivity {
         LinearLayout sheet = new LinearLayout(this);
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setBackground(sheetBg());
-        int navB = 0;
-        try {
-            android.view.WindowInsets wi = getWindow().getDecorView().getRootWindowInsets();
-            if (wi != null) navB = Ui.safe(wi)[3];
-        } catch (RuntimeException ignored) {
+        sheet.setPadding(Ui.dp(14), Ui.dp(20), Ui.dp(14), Ui.dp(24));
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setContentView(sheet);
+        if (d.getWindow() != null) {
+            d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            d.getWindow().setGravity(Gravity.BOTTOM);
+            d.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }
-        sheet.setPadding(Ui.dp(14), Ui.dp(16), Ui.dp(14), Ui.dp(16) + navB);
-        final Dialog d = bottomDialog(sheet, false);
         if (d.getWindow() != null) {
             d.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }

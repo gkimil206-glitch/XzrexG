@@ -243,12 +243,7 @@ public class GameSpaceActivity extends XzActivity {
         play.setGravity(Gravity.CENTER);
         play.setBackground(round(accent(), 28, 0, 0));
         play.setOnClickListener(v -> play());
-        btns.addView(play, new LinearLayout.LayoutParams(dp(190), dp(52)));
-        TextView gs = text("Game Settings", 18, 0xFFFFFFFF, true);
-        gs.setGravity(Gravity.CENTER);
-        gs.setBackground(round(0x66202020, 28, 0x55FFFFFF, 1.5f));
-        gs.setOnClickListener(v -> showSettings());
-        btns.addView(gs, Ui.lpm(dp(190), dp(52), 0, 12, 0, 0, 0));
+        btns.addView(play, new LinearLayout.LayoutParams(dp(220), dp(52)));
         hero.addView(btns, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 18, 0, 0));
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
         hl.bottomMargin = dp(8);

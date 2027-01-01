@@ -320,8 +320,18 @@ final class FloatHud {
         s.setMax(max);
         s.setProgress(val);
         s.setOnSeekBarChangeListener(l);
-        s.setProgressDrawable(app.getResources().getDrawable(R.drawable.fx_seek_progress, app.getTheme()));
-        s.setThumb(app.getResources().getDrawable(R.drawable.fx_seek_thumb, app.getTheme()));
+        try {
+            android.graphics.drawable.Drawable prog = app.getResources().getDrawable(R.drawable.fx_seek_progress, app.getTheme()).mutate();
+            prog.setColorFilter(MY, android.graphics.PorterDuff.Mode.SRC_IN);
+            s.setProgressDrawable(prog);
+        } catch (Throwable ignored) {
+        }
+        try {
+            android.graphics.drawable.Drawable th = app.getResources().getDrawable(R.drawable.fx_seek_thumb, app.getTheme()).mutate();
+            th.setColorFilter(MY, android.graphics.PorterDuff.Mode.SRC_IN);
+            s.setThumb(th);
+        } catch (Throwable ignored) {
+        }
         s.setSplitTrack(false);
         s.setPadding(Math.round(12 * dp), 0, Math.round(12 * dp), 0);
         return s;
