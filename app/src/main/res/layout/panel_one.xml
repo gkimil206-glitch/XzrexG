@@ -251,7 +251,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Edit&#10;keymap"
+            android:text="Visual&#10;Settings"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -304,7 +304,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Pengaturan&#10;umum"
+            android:text="Settings"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -463,7 +463,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Pengaturan&#10;Sensitivity"
+            android:text="Sensitivity&#10;Settings"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -516,7 +516,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Skala&#10;Resolusi"
+            android:text="Screenshot"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -569,7 +569,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Kunci&#10;Orientasi"
+            android:text="Lock&#10;Orientation"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -622,7 +622,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Tampilkan&#10;Koordinat"
+            android:text="Show&#10;Coordinates"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -675,7 +675,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Tampilkan&#10;Sentuhan"
+            android:text="Show&#10;Touches"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -728,7 +728,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Pembersih&#10;Ram"
+            android:text="Clean&#10;RAM"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -781,7 +781,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Kembali ke&#10;Aplikasi"
+            android:text="Voice&#10;Changer"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>
@@ -834,7 +834,7 @@
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
-            android:text="Matikan&#10;Aplikasi"
+            android:text="Stop&#10;App"
             android:textColor="#DDD5D5"
             android:textSize="13dp" />
     </FrameLayout>

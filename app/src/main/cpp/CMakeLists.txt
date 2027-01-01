@@ -13,3 +13,9 @@ add_library(xzvoice SHARED
 )
 target_compile_features(xzvoice PRIVATE cxx_std_17)
 target_link_options(xzvoice PRIVATE "-Wl,-z,max-page-size=16384")
+
+add_library(xzrexagl SHARED
+    xzrexagl_native.cpp
+)
+target_compile_features(xzrexagl PRIVATE cxx_std_17)
+target_link_options(xzrexagl PRIVATE "-Wl,-z,max-page-size=16384")

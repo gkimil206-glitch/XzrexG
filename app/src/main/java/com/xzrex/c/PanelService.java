@@ -186,7 +186,7 @@ public class PanelService extends Service {
         attachHandle();
         handler.removeCallbacks(poll);
         handler.post(poll);
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
 
     private void startInForeground() {
@@ -453,6 +453,7 @@ public class PanelService extends Service {
             overlay = null;
         }
         stopForeground(true);
+        System.gc();
         super.onDestroy();
     }
 }

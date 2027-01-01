@@ -263,8 +263,7 @@ final class Starter {
                 return false;
             }
             if (XzAdb.isPaired(c)) {
-                log("info: pairing lama tidak berlaku lagi, pasangkan ulang");
-                XzAdb.clearPaired(c);
+                log("info: pairing tersimpan tetap dipertahankan, mencoba menyambung kembali...");
             }
             if (!pairInteractive(c)) return false;
             r = connectRetry(c, 3);

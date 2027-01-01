@@ -19,7 +19,7 @@ import java.util.Random;
 public class PanelOneView extends ScaledPanel {
     public static final float DW = 1080f;
     public static final float DH = 305f;
-    private static final int PANEL_GREEN = 0xFFE0272B;
+    private static final int PANEL_GREEN = 0xFF9BD49F;
 
     private static final float[] SW = {230f, 170f};
     private int segOn = XzTheme.c(0xFFE0272B), segOff = XzTheme.c(0xFF3D0A0D), tileGlow = XzTheme.c(0xFF6A1210), tileLine = XzTheme.c(0xFFB3262B), accent = XzTheme.c(0xFFE8281C);
@@ -177,7 +177,7 @@ public class PanelOneView extends ScaledPanel {
         t.getChildAt(1).setVisibility(o ? View.INVISIBLE : View.VISIBLE);
         tint(t.getChildAt(0), tileGlow);
         tint(t.getChildAt(2), o ? tileLine : XzTheme.c(0xFF3F3A3B));
-        tint(t.getChildAt(3), o ? 0xFFE0272B : 0xFFFFFFFF);
+        tint(t.getChildAt(3), o ? 0xFFD9F5DB : 0xFFFFFFFF);
     }
 
     private void setThumb(int i, float t) {
@@ -200,7 +200,7 @@ public class PanelOneView extends ScaledPanel {
 
     /** Semua warna panel mengikuti warna tema Xzrex. */
     private void applyAccent() {
-        accent = PANEL_GREEN;
+        accent = PageHeader.accent(getContext()) | 0xFF000000;
         segOn = accent;
         segOff = shade(accent, 0.22f);
         tileGlow = shade(accent, 0.42f);

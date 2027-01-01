@@ -57,7 +57,7 @@ public class GameSpaceActivity extends XzActivity {
     private static final long MAX_VIDEO_MS = 30500L;
     private static final String VIDEO_FILE = "gs_bg.mp4";
     private View dim, embers;
-    private TextView battTv, clockTv, tempTv, nameTv;
+    private TextView battTv, clockTv, tempTv, nameTv, heroTitle;
     private BatteryBar battBar;
     private SharedPreferences sp;
     private int idx, screenW, screenH;
@@ -233,9 +233,9 @@ public class GameSpaceActivity extends XzActivity {
         tag.setPadding(dp(8), dp(3), dp(8), dp(3));
         tag.setBackground(round(0x00000000, 3, 0xFFFFFFFF, 1f));
         hero.addView(tag, Ui.lp(Ui.WRAP, Ui.WRAP));
-        TextView big = text("Continue where you left off", 32, 0xFFFFFFFF, false);
-        big.setShadowLayer(10, 0, 2, 0xAA000000);
-        hero.addView(big, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 10, 0, 0));
+        heroTitle = text("Game", 32, 0xFFFFFFFF, true);
+        heroTitle.setShadowLayer(10, 0, 2, 0xAA000000);
+        hero.addView(heroTitle, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 10, 0, 0));
         heroSub = text("", 15, 0xCCFFFFFF, false);
         hero.addView(heroSub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 2, 6, 0, 0));
         LinearLayout btns = new LinearLayout(this);
@@ -266,7 +266,7 @@ public class GameSpaceActivity extends XzActivity {
         chipVer.setPadding(dp(14), dp(8), dp(14), dp(8));
         chipVer.setBackground(round(0x99000000, 12, 0, 0));
         chips.addView(chipVer);
-        chips.addView(chipTime, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 10, 0, 0, 0));
+        chips.addView(chipTime, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 8, 0, 0, 0));
         side.addView(chips);
         LinearLayout feats = new LinearLayout(this);
         feats.setGravity(Gravity.CENTER_VERTICAL);
@@ -546,10 +546,11 @@ public class GameSpaceActivity extends XzActivity {
             t.addView(Ui.iconPx(this, GameStore.games.get(k), dp(sel ? 128 : 96)), new FrameLayout.LayoutParams(-1, -1));
         }
         nameTv.setText(g.name);
+        if (heroTitle != null) heroTitle.setText(g.name);
         String played = g.minutes <= 0 ? "Belum pernah dimainkan" : "Dimainkan " + g.time();
         heroSub.setText(g.name + "  |  " + played);
         chipVer.setText("v" + Ui.ver(this, g.pkg));
-        chipTime.setText(g.timeLabel());
+        chipTime.setText("Timer: " + g.timeLabel());
         final View sel = tiles.get(idx);
         strip.post(() -> strip.smoothScrollTo(Math.max(0, sel.getLeft() - dp(24)), 0));
     }
